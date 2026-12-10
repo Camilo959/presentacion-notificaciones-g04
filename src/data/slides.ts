@@ -31,6 +31,8 @@ export interface Capture {
   caption: string;
   /** Qué debe mostrar la captura (se ve en el placeholder mientras no exista). */
   shows: string;
+  /** Captura con tema oscuro y más ancha que la casilla: se muestra entera sobre fondo oscuro. */
+  dark?: boolean;
 }
 
 interface SlideBase {
@@ -168,6 +170,8 @@ export const deck = {
     readIntro:
       'Todas las diapositivas en orden, cada una con sus notas del orador (el guion del bloque, resumido). Las capturas de respaldo de la demo solo aparecen aquí.',
     present: 'Presentar desde aquí',
+    zoom: 'Ampliar captura',
+    close: 'Cerrar',
     backToDeck: 'Volver a la presentación',
     keys: '→ / Espacio avanza · ← retrocede · F pantalla completa',
   },
@@ -425,6 +429,7 @@ export const slides: Slide[] = [
       {
         file: 'prometheus-targets.png',
         caption: 'Targets en UP',
+        dark: true,
         shows: 'Prometheus → Status → Targets: notification-service, node y prometheus en UP.',
       },
     ],

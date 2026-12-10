@@ -1,7 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Capture } from '../data/slides';
+import { deck, type Capture } from '../data/slides';
 import { plain } from '../lib/rich';
 import Rich from './Rich.astro';
 
@@ -19,9 +19,17 @@ const src = `/capturas/${capture.file}`;
 <figure class:list={['capture', className]}>
   {
     exists ? (
-      <div class="capture__frame">
-        <img src={src} alt={capture.shows} loading="lazy" decoding="async" />
-      </div>
+      <>
+        <button type="button" class:list={['capture__frame capture__zoom', { 'capture__frame--dark': capture.dark }]} data-capture-open aria-label={`${deck.ui.zoom}: ${plain(capture.caption)}`}>
+          <img src={src} alt={capture.shows} loading="lazy" decoding="async" />
+        </button>
+        <dialog class="capture__dialog" aria-label={plain(capture.caption)}>
+          <img src={src} alt={capture.shows} loading="lazy" decoding="async" />
+          <form method="dialog">
+            <button type="submit" class="capture__close">{deck.ui.close}</button>
+          </form>
+        </dialog>
+      </>
     ) : (
       <div class="capture__frame capture__frame--empty" role="img" aria-label={`Captura pendiente: ${capture.file}`}>
         <span class="capture__file">{`capturas/${capture.file}`}</span>
@@ -55,8 +63,73 @@ const src = `/capturas/${capture.file}`;
     display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .capture__frame--dark {
+    background: #222;
+  }
+
+  .capture__frame--dark img {
     object-fit: contain;
-    object-position: center top;
+    object-position: center;
+  }
+
+  .capture__zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    cursor: zoom-in;
+  }
+
+  .capture__zoom:hover {
+    border-color: var(--color-sage-deep);
+  }
+
+  /* Ampliación a pantalla completa, para presentar la captura entera. */
+  .capture__dialog {
+    width: min(94vw, 1800px);
+    max-width: none;
+    max-height: 92vh;
+    margin: auto;
+    padding: 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-surface);
+    cursor: zoom-out;
+  }
+
+  .capture__dialog::backdrop {
+    background: rgb(21 23 22 / 0.55);
+  }
+
+  .capture__dialog img {
+    display: block;
+    width: 100%;
+    max-height: calc(92vh - 80px);
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .capture__dialog form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .capture__close {
+    padding: 6px 14px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .capture__close:hover {
+    border-color: var(--color-sage-deep);
+    color: var(--color-sage-deep);
   }
 
   .capture__frame--empty {
@@ -94,3 +167,17 @@ const src = `/capturas/${capture.file}`;
     text-overflow: ellipsis;
   }
 </style>
+
+<script>
+  // Un clic en la captura la amplía; clic fuera, Esc o «Cerrar» la cierran.
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    const opener = target?.closest<HTMLElement>('[data-capture-open]');
+    if (opener) {
+      const dialog = opener.nextElementSibling;
+      if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      return;
+    }
+    if (target instanceof HTMLDialogElement && target.open) target.close();
+  });
+</script>
