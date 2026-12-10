@@ -188,10 +188,10 @@ export const slides: Slide[] = [
     team: [
       { id: 'P1', part: 'Apertura y qué hace' },
       { id: 'P2', part: 'Arquitectura' },
-      { id: 'P5', part: 'Monitoreo' },
-      { id: 'P6', part: 'Seguridad y cierre' },
       { id: 'P3', part: 'Demo D1–D3' },
       { id: 'P4', part: 'Demo D4–D6' },
+      { id: 'P5', part: 'Monitoreo' },
+      { id: 'P6', part: 'Seguridad y cierre' },
     ],
     facts: [
       { label: 'Duración', value: '15 min' },
