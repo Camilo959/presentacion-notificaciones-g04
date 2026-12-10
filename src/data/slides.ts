@@ -229,7 +229,6 @@ export const slides: Slide[] = [
     product: 'FleetOps',
     subtitle: 'Grupo G04 · Desarrollo de Software 3 · Presentación final',
     facts: [
-      { label: 'Duración', value: '15 min' },
       { label: 'Demo', value: 'En producción, AWS' },
     ],
     notes: [
