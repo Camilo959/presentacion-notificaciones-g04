@@ -7,7 +7,7 @@ Diapositivas de la presentación final del microservicio de Notificaciones de Fl
 - Guiones: `../notification-service/docs/presentacion-final/` (README, `01-guion-por-bloques.md`, `02-demo-paso-a-paso.md`, `05-sugerencias-y-decisiones.md`).
 - Código y datos técnicos: `../notification-service` (producción = `origin/main`, hoy `cf6b786`; la rama local puede ir por delante, así que hay que comprobar contra `main`).
 - El contenido se copia a `src/data/slides.ts`. Si cambia un guion, sincronizar ese archivo. No inventar cifras, nombres ni estados. No modificar nada en `../notification-service`.
-- Estructura por integrante (12 diapositivas): título, contexto, equipo, una `MemberSlide` por integrante (4–9: Cristian, Jhon, Camilo, Esteban, Andres, Kevin), demo, cierre y preguntas. Cada `MemberSlide` lleva su captura técnica y el botón a Taiga (`TAIGA_URL`, con `taiga` para un enlace propio); las capturas de Grafana y Prometheus son respaldo en `/leer` (`backup`).
+- Estructura por tema (12 diapositivas): título, contexto, seis temas con `TopicSlide` (3–8), demo, «Quién hizo qué» (10, con el botón a Taiga, `TAIGA_URL`), cierre y preguntas. En 1–9 no aparece ningún nombre salvo el presentador en el pie. Las capturas de Grafana y Prometheus son respaldo en `/leer` (`backup`).
 - Los componentes no llevan texto de contenido: todo sale de `src/data/slides.ts` (también las etiquetas de los diagramas).
 
 ## Diseño

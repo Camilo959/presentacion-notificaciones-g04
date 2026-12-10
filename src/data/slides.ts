@@ -1,22 +1,23 @@
 /**
  * Contenido de la presentación. Fuente de verdad:
  *   ../notification-service/docs/presentacion-final/ (README, 01-guion-por-bloques, 02-demo-paso-a-paso,
- *   06-prompt-diapositivas §Contenido y 07-responsabilidades) y el código de ../notification-service.
- * Producción = `cf6b786` (main). Si un guion cambia, sincronizar aquí; no inventar.
+ *   06-prompt-diapositivas §Contenido y §Capturas, 07-responsabilidades) y el código de ../notification-service.
+ * Producción = `cf6b786` (origin/main). Si un guion cambia, sincronizar aquí; no inventar.
  *
- * La presentación se organiza por integrante: contexto breve, un bloque por integrante, demo y cierre.
+ * La presentación va por tema y sin nombrar a los integrantes (1–9): solo el presentador en el pie.
+ * Quién hizo qué se dice únicamente en la diapositiva 10.
  *
  * Texto enriquecido: `código` entre comillas invertidas y **negrita** entre dobles asteriscos.
  * Regla de datos: infraestructura sí; secretos nunca (ni X-Gateway-Secret, tokens, contraseñas,
  * llaves, .env ni correos personales).
  */
 
-/** Tablero de Taiga del grupo. Si un integrante tiene un enlace filtrado propio, va en su campo `taiga`. */
+/** Proyecto del grupo en Taiga (diapositiva «Quién hizo qué»). */
 export const TAIGA_URL = 'https://tree.taiga.io/project/cris341-grupo_04_notificaciones/backlog';
 
 export type Tone = 'sage' | 'neutral' | 'alert';
 export type Status = 'Corregido' | 'Corregidos' | 'En producción' | 'Mitigado' | 'Pendiente';
-export type ContributionType = 'Código' | 'Documentación' | 'Configuración';
+export type WorkType = 'Código' | 'Documentación' | 'Configuración';
 
 export const statusTone: Record<Status, Tone> = {
   Corregido: 'sage',
@@ -46,7 +47,7 @@ interface SlideBase {
   n: number;
   /** Bloque del guion, p. ej. "Bloque 2". */
   block: string;
-  /** Etiqueta de sección: "02 — Jhon". */
+  /** Etiqueta de sección: "02 — Infraestructura AWS". */
   section: string;
   presenter: string;
   /** Tiempo del bloque del guion. */
@@ -62,8 +63,6 @@ export interface TitleSlide extends SlideBase {
   kind: 'title';
   product: string;
   subtitle: string;
-  teamLabel: string;
-  team: { id: string; part: string }[];
   facts: Fact[];
 }
 
@@ -89,15 +88,8 @@ export interface ContextSlide extends SlideBase {
   };
 }
 
-export interface TeamSlide extends SlideBase {
-  kind: 'team';
-  headers: [string, string, string, string];
-  rows: { n: number; responsibility: string; members: string; type: string }[];
-  aside: string;
-}
-
-/** Detalle técnico opcional bajo la captura de un integrante. */
-export type MemberDetail =
+/** Detalle técnico opcional bajo la captura de un tema. */
+export type TopicDetail =
   | {
       kind: 'guarantees';
       label: string;
@@ -124,25 +116,30 @@ export type MemberDetail =
       chain: { title: string; detail?: string }[];
     };
 
-export interface MemberSlide extends SlideBase {
-  kind: 'member';
-  name: string;
-  role: string;
-  meToco: string;
-  aportes: { text: string; type: ContributionType }[];
+export interface TopicSlide extends SlideBase {
+  kind: 'topic';
+  lead: string;
+  /** Qué se hizo, en 2–3 puntos. */
+  done: { text: string; type: WorkType }[];
+  /** Un dato: cifra o resultado. */
   dato: { value: string; label: string };
   evidencia: string[];
-  /** Enlace a Taiga del integrante; si falta, se usa TAIGA_URL. */
-  taiga?: string;
   captura: Capture;
-  detail?: MemberDetail;
+  detail?: TopicDetail;
 }
 
 export interface DemoSlide extends SlideBase {
   kind: 'demo';
   lead: string;
   path: string[];
-  steps: { id: string; who: string; time: string; title: string; shows: string }[];
+  steps: { id: string; time: string; title: string; shows: string }[];
+}
+
+export interface WhoSlide extends SlideBase {
+  kind: 'who';
+  headers: [string, string];
+  rows: { member: string; did: string }[];
+  coordination: string;
 }
 
 export interface ClosingSlide extends SlideBase {
@@ -158,14 +155,7 @@ export interface QuestionsSlide extends SlideBase {
   readLabel: string;
 }
 
-export type Slide =
-  | TitleSlide
-  | ContextSlide
-  | TeamSlide
-  | MemberSlide
-  | DemoSlide
-  | ClosingSlide
-  | QuestionsSlide;
+export type Slide = TitleSlide | ContextSlide | TopicSlide | DemoSlide | WhoSlide | ClosingSlide | QuestionsSlide;
 
 export const deck = {
   title: 'FleetOps · Microservicio de Notificaciones · G04',
@@ -185,15 +175,14 @@ export const deck = {
     backToDeck: 'Volver a la presentación',
     zoom: 'Ampliar captura',
     close: 'Cerrar',
-    meToco: 'Qué me tocó',
-    hice: 'Qué hice',
+    done: 'Qué se hizo',
     evidencia: 'Evidencia',
     taiga: 'Ver en Taiga ↗',
     newTab: '(se abre en una pestaña nueva)',
   },
 };
 
-/** Grafana y Prometheus: respaldo del bloque de Andres en /leer. */
+/** Grafana y Prometheus: respaldo del bloque de monitoreo en /leer. */
 const monitoringBackup: Capture[] = [
   {
     file: 'grafana-servicio.png',
@@ -202,18 +191,18 @@ const monitoringBackup: Capture[] = [
   },
   {
     file: 'grafana-notificaciones.png',
-    caption: 'Grafana · Notificaciones, con `DUPLICATE`',
-    shows: 'Fila Notificaciones: creadas por tipo y severidad, envíos de correo y eventos por resultado, con el pico del ensayo.',
+    caption: 'Grafana · Notificaciones',
+    shows: 'Fila Notificaciones: eventos procesados por resultado y notificaciones creadas por evento.',
   },
   {
     file: 'grafana-cola-outbox.png',
-    caption: 'Grafana · Cola y Outbox: DLQ en 1',
-    shows: 'Fila Cola y Outbox: profundidad de cola y DLQ (DLQ en 1) y Outbox.',
+    caption: 'Grafana · Cola y Outbox: mensaje más antiguo',
+    shows: 'Fila Cola y Outbox: mensaje más antiguo (CloudWatch) y Outbox.',
   },
   {
     file: 'grafana-m2m.png',
     caption: 'Grafana · Enriquecimiento (M2M)',
-    shows: 'Fila Enriquecimiento (M2M): consultas a G7/G2/G9, caché, origen del correo y breakers de referencia cerrados.',
+    shows: 'Fila Enriquecimiento (M2M): Circuit Breaker de referencia, consultas HTTP, fallbacks y caché.',
   },
   {
     file: 'grafana-alertas.png',
@@ -239,21 +228,12 @@ export const slides: Slide[] = [
     title: 'Microservicio de Notificaciones',
     product: 'FleetOps',
     subtitle: 'Grupo G04 · Desarrollo de Software 3 · Presentación final',
-    teamLabel: 'Equipo',
-    team: [
-      { id: 'Cristian', part: 'Documentación y base de datos' },
-      { id: 'Jhon', part: 'Infraestructura AWS' },
-      { id: 'Camilo', part: 'Arquetipo y demo' },
-      { id: 'Esteban', part: 'CloudEvents' },
-      { id: 'Andres', part: 'Monitoreo' },
-      { id: 'Kevin', part: 'Seguridad y CloudWatch' },
-    ],
     facts: [
       { label: 'Duración', value: '15 min' },
       { label: 'Demo', value: 'En producción, AWS' },
     ],
     notes: [
-      'Somos el grupo 04 de FleetOps. En una flota pasan cosas que alguien tiene que saber ya: un incidente grave, una licencia que vence, un mantenimiento atrasado, un consumo raro de combustible.',
+      'Buenas. Somos el grupo 04 de FleetOps. En una flota pasan cosas que alguien tiene que saber ya: un incidente grave, una licencia que vence, un mantenimiento atrasado, un consumo raro de combustible.',
       'Esos eventos nacen en otros microservicios; el nuestro los convierte en alertas y correos para la persona correcta, sin perder ninguno y sin duplicarlos.',
     ],
   },
@@ -312,119 +292,84 @@ export const slides: Slide[] = [
     },
     notes: [
       'Recibimos de seis grupos por una cola SQS. Decidimos la severidad y a quién avisar. Enviamos el correo, publicamos nuestros propios eventos y dejamos consultar y reconocer las alertas por una API protegida. Todo corre en AWS.',
-      'Primero les contamos qué hizo cada uno de nosotros y al final lo verán funcionando en producción, con correos reales.',
+      'Les mostramos cómo está construido, lo verán funcionando en producción con correos reales, y al final les contamos quién hizo qué.',
+      'Transición: "Empecemos por la base: la documentación y los datos."',
     ],
   },
   {
     n: 3,
-    kind: 'team',
-    block: 'Bloque 0',
-    section: '00 — Equipo',
+    kind: 'topic',
+    block: 'Bloque 1',
+    section: '01 — Datos',
     presenter: 'Cristian',
-    time: '1:30',
-    title: '6 integrantes · 9 responsabilidades',
-    headers: ['#', 'Responsabilidad', 'Integrante', 'Tipo de aporte'],
-    rows: [
-      { n: 1, responsibility: 'Arquetipo del microservicio', members: 'Camilo', type: 'Código, CI/CD, documentación técnica' },
-      { n: 2, responsibility: 'Documentación', members: 'Cristian', type: 'Documentación' },
-      { n: 3, responsibility: 'Base de datos', members: 'Cristian', type: 'Configuración (Firebase/Firestore)' },
-      { n: 4, responsibility: 'Configuración de AWS', members: 'Jhon', type: 'Configuración (SQS, SNS, IAM, EC2)' },
-      { n: 5, responsibility: 'CloudEvents + evento de mantenimiento preventivo', members: 'Esteban', type: 'Código' },
-      { n: 6, responsibility: 'Stack de monitoreo', members: 'Kevin y Andres', type: 'Código y configuración' },
-      { n: 7, responsibility: 'Correcciones de seguridad Strix/ZAP', members: 'Kevin y Andres', type: 'Código y configuración (Nginx)' },
-      { n: 8, responsibility: 'Edad del mensaje más antiguo desde CloudWatch', members: 'Kevin y Andres', type: 'Código y configuración (IAM)' },
-      { n: 9, responsibility: 'Validación y evidencias del monitoreo', members: 'Andres y Kevin', type: 'Pruebas, verificación y evidencias' },
+    time: '1:00',
+    title: 'Documentación y modelo de datos',
+    lead: 'Primero se definió cómo guardar y consultar los datos; de ahí salen las reglas y los índices.',
+    done: [
+      { text: 'El servicio documentado en el DAS y en la documentación de arquitectura', type: 'Documentación' },
+      { text: 'El modelo de datos en Firestore: colecciones y consultas', type: 'Documentación' },
+      { text: 'Reglas de seguridad e índices de Firestore', type: 'Configuración' },
     ],
-    aside: 'No todo el aporte se ve en el código: parte fue documentación y configuración, y se evidencia en Taiga, las consolas y los documentos.',
+    dato: { value: '9 índices', label: 'compuestos sobre alertas, notificaciones, eventos procesados, outbox, directorio y catálogos' },
+    evidencia: ['DAS V1.6', '`firestore.rules`', '`firestore.indexes.json`', 'Firebase · `fleetops-notificaciones`'],
+    captura: {
+      file: 'firebase-modelo.png',
+      caption: 'Firestore: colecciones e índices',
+      shows: 'Consola de Firebase del proyecto fleetops-notificaciones: colecciones o índices compuestos.',
+    },
     notes: [
-      'Seis integrantes y nueve responsabilidades; cuatro de ellas las compartieron Kevin y Andres.',
-      'No todo el aporte se ve en el código: parte del trabajo fue documentación, definición y configuración de herramientas, y se evidencia con Taiga, las consolas y los documentos.',
-      'Transición: "Empiezo por mi parte."',
+      'Qué se hizo: el servicio está documentado en el DAS y en la documentación de arquitectura. Los datos viven en Firestore; antes de crear reglas e índices se definió cómo se iban a guardar y consultar, y de ahí salen las reglas de seguridad y los índices.',
+      'Un dato: Firestore guarda alertas, notificaciones, eventos procesados, outbox, directorio de destinatarios y los catálogos de vehículos y conductores, con 9 índices compuestos.',
+      'Transición: "Todo esto corre sobre AWS."',
     ],
   },
   {
     n: 4,
-    kind: 'member',
-    block: 'Bloque 1',
-    section: '01 — Cristian',
-    presenter: 'Cristian',
-    time: '1:00',
-    title: 'Cristian',
-    name: 'Cristian',
-    role: 'Documentación y base de datos',
-    meToco: 'La documentación y la base de datos.',
-    aportes: [
-      { text: 'Documentación del servicio: el DAS, la arquitectura y los entregables', type: 'Documentación' },
-      { text: 'Firestore: reglas de seguridad e índices', type: 'Configuración' },
-      { text: 'La planeación del modelo de datos que los sustenta', type: 'Documentación' },
+    kind: 'topic',
+    block: 'Bloque 2',
+    section: '02 — Infraestructura AWS',
+    presenter: 'Jhon',
+    time: '1:10',
+    title: 'Infraestructura AWS',
+    lead: 'Una cola para seis productores, un topic propio y una EC2 sin llaves.',
+    done: [
+      { text: 'SQS `notifications_queue` con su DLQ `notifications_dlq` (estándar, us-east-2)', type: 'Configuración' },
+      { text: 'SNS `fleetops_notification_events` y la política de la cola que admite a los seis productores', type: 'Configuración' },
+      { text: 'El rol IAM y la EC2 donde corre el servicio', type: 'Configuración' },
     ],
-    dato: { value: '9 índices', label: 'compuestos en Firestore, sobre alertas, notificaciones, outbox, directorio y catálogos' },
-    evidencia: ['PR #34 (`a50b6bf`)', 'DAS V1.6', '`firestore.rules` y `firestore.indexes.json`', 'Firebase · `fleetops-notificaciones`'],
+    dato: { value: '6 cuentas', label: 'de AWS distintas envían a la cola (G1, G2, G3, G5, G8 y G9); la EC2 usa un rol con solo lo que necesita' },
+    evidencia: ['Consola: SQS, SNS, suscripciones, IAM', '`deploy/aws/`', '`conexiones-productores.md`'],
     captura: {
-      file: 'firebase-cristian.png',
-      caption: 'Firestore: colecciones e índices',
-      shows: 'Consola de Firebase del proyecto fleetops-notificaciones: colecciones o índices (o el DAS).',
+      file: 'aws-consola.png',
+      caption: 'AWS: SQS, SNS y suscripciones',
+      shows: 'Consola de AWS: la cola y la DLQ, el topic SNS y las suscripciones de los productores.',
     },
     notes: [
-      'Me tocó la documentación y la base de datos.',
-      'Hice la documentación del servicio: el DAS, la arquitectura y los entregables. En Firestore, las reglas de seguridad y los índices; para definirlos primero había que tener claro cómo se iban a guardar y consultar los datos, así que esa parte del modelo también pasó por aquí.',
-      'Evidencia: Taiga, el DAS y Firestore.',
-      'Un dato: Firestore guarda alertas, notificaciones, eventos procesados, outbox, directorio de destinatarios y los catálogos de vehículos y conductores, con 9 índices compuestos.',
-      'Transición: "La infraestructura en AWS la configuró Jhon."',
+      'Qué se hizo: la cola SQS notifications_queue con su DLQ, el topic SNS fleetops_notification_events, la política de la cola que admite a los seis productores, el rol IAM y la EC2 donde corre el servicio.',
+      'Evidencia: la consola de AWS, en captura (no en vivo).',
+      'Un dato: la cola recibe de seis cuentas de AWS distintas (G1, G2, G3, G5, G8 y G9), y la EC2 no usa llaves: tiene un rol con solo los permisos que necesita.',
+      'Transición: "Sobre esa infraestructura corre el microservicio."',
     ],
   },
   {
     n: 5,
-    kind: 'member',
-    block: 'Bloque 2',
-    section: '02 — Jhon',
-    presenter: 'Jhon',
-    time: '1:10',
-    title: 'Jhon',
-    name: 'Jhon',
-    role: 'Infraestructura AWS',
-    meToco: 'Todo lo de AWS.',
-    aportes: [
-      { text: 'SQS `notifications_queue` y `notifications_dlq` (estándar, us-east-2)', type: 'Configuración' },
-      { text: 'SNS `fleetops_notification_events` y la política de la cola con los seis productores', type: 'Configuración' },
-      { text: 'El rol IAM y la EC2 donde corre el servicio', type: 'Configuración' },
-    ],
-    dato: { value: '6 cuentas', label: 'de AWS distintas envían a la cola; la EC2 no usa llaves, tiene un rol con lo justo' },
-    evidencia: ['Consola de AWS: SQS, SNS, suscripciones, IAM', '`deploy/aws/`', '`conexiones-productores.md`'],
-    captura: {
-      file: 'aws-jhon.png',
-      caption: 'AWS: SQS y SNS con las suscripciones',
-      shows: 'Consola de AWS: la cola y la DLQ, el topic SNS y las suscripciones de los productores.',
-    },
-    notes: [
-      'Me tocó todo lo de AWS.',
-      'Hice la cola SQS notifications_queue y su DLQ, nuestro topic SNS fleetops_notification_events, la política de la cola que admite a los seis productores, el rol IAM y la EC2 donde corre el servicio.',
-      'Evidencia: Taiga y la consola (captura, no en vivo).',
-      'Un dato: la cola recibe de seis cuentas de AWS distintas, y la EC2 no usa llaves: tiene un rol con solo los permisos que necesita.',
-      'Transición: "Sobre esa infraestructura corre el arquetipo, que es lo de Camilo."',
-    ],
-  },
-  {
-    n: 6,
-    kind: 'member',
+    kind: 'topic',
     block: 'Bloque 3',
-    section: '03 — Camilo',
+    section: '03 — Arquitectura',
     presenter: 'Camilo',
     time: '1:20',
-    title: 'Camilo',
-    name: 'Camilo',
-    role: 'Arquetipo del microservicio',
-    meToco: 'El arquetipo: el microservicio en sí.',
-    aportes: [
+    title: 'Arquitectura del microservicio',
+    lead: 'Hexagonal: el dominio no conoce AWS ni Firestore.',
+    done: [
       { text: 'Node.js hexagonal: consumidor de la cola, despacho de correo y API', type: 'Código' },
-      { text: 'CI/CD a la EC2 con rollback; migración a SQS estándar', type: 'Código' },
-      { text: 'Enriquecimiento M2M: placa (G7), correo y nombre (G9)', type: 'Código' },
+      { text: 'CI/CD que despliega en la EC2 y hace rollback solo si falla', type: 'Código' },
+      { text: 'M2M: placa a Vehículos (G7); correo y nombre a Conductores (G9)', type: 'Código' },
     ],
-    dato: { value: '53 commits', label: 'y más de 20 PR; cada PR pasa lint, pruebas (90 % objetivo) y SonarCloud' },
-    evidencia: ['PR #4, #18, #31, #36, #37', 'CD verde de `cf6b786`', 'ADR-001 y ADR-002'],
+    dato: { value: '+20 PR', label: 'cada uno pasa lint, pruebas (90 % de cobertura objetivo) y SonarCloud' },
+    evidencia: ['PR en GitHub', 'Actions: CD en verde (`cf6b786`)', 'ADR-001 y ADR-002'],
     captura: {
-      file: 'github-camilo.png',
-      caption: 'GitHub: PR y Actions en verde',
+      file: 'github-actions.png',
+      caption: 'GitHub: el repositorio y el merge del PR #37',
       shows: 'Lista de PR en GitHub o GitHub Actions con el CD en verde.',
     },
     detail: {
@@ -441,33 +386,29 @@ export const slides: Slide[] = [
       ],
     },
     notes: [
-      'Me tocó el arquetipo: el microservicio en sí.',
-      'Hice el servicio en Node.js con arquitectura hexagonal: el dominio no conoce AWS ni Firestore. El consumidor de la cola, el despacho de correo, la API y el CI/CD que despliega en la EC2 y hace rollback solo si falla. También la migración a SQS estándar y el enriquecimiento M2M: a Vehículos la placa y a Conductores el correo y el nombre.',
-      'Tres garantías: sin duplicados (guardamos cada event_id procesado), sin perder eventos (patrón Outbox) y fallos controlados (DLQ, reintentos y Circuit Breaker). Las van a ver en la demo.',
-      'Evidencia: Taiga, los PR y Actions.',
-      'Un dato: 53 commits y más de 20 PR; cada PR pasa lint, pruebas con 90 % de cobertura objetivo y SonarCloud.',
-      'Transición: "Mantenimiento publica en otro formato; eso lo resolvió Esteban."',
+      'Qué se hizo: un servicio en Node.js con arquitectura hexagonal: el dominio no conoce AWS ni Firestore. Tiene el consumidor de la cola, el despacho de correo, la API y un pipeline de CI/CD que despliega en la EC2 y hace rollback solo si falla. Consulta con token máquina a máquina la placa a Vehículos y el correo y el nombre a Conductores.',
+      'Tres garantías: sin duplicados, porque se guarda cada event_id procesado; sin perder eventos, gracias al patrón Outbox; y fallos controlados, con DLQ, reintentos y Circuit Breaker. Las van a ver en la demo.',
+      'Un dato: más de 20 PR; cada uno pasa lint, pruebas con 90 % de cobertura objetivo y SonarCloud.',
+      'Transición: "Mantenimiento publica en otro formato; así se resolvió."',
     ],
   },
   {
-    n: 7,
-    kind: 'member',
+    n: 6,
+    kind: 'topic',
     block: 'Bloque 4',
-    section: '04 — Esteban',
+    section: '04 — CloudEvents',
     presenter: 'Esteban',
     time: '1:00',
-    title: 'Esteban',
-    name: 'Esteban',
-    role: 'CloudEvents y mantenimiento preventivo',
-    meToco: 'Que el servicio entendiera los eventos de Mantenimiento.',
-    aportes: [
-      { text: 'La entrada acepta CloudEvents 1.0 además de nuestro sobre', type: 'Código' },
+    title: 'CloudEvents y mantenimiento preventivo',
+    lead: 'La entrada entiende dos formatos y los normaliza al mismo sobre.',
+    done: [
+      { text: 'La entrada acepta CloudEvents 1.0 además del sobre propio', type: 'Código' },
       { text: 'Handler y plantilla del mantenimiento preventivo de G3, con pruebas', type: 'Código' },
     ],
     dato: { value: 'DLQ → aviso', label: 'los eventos de G3 iban a la DLQ como sobre inválido; ahora avisan al administrador y al técnico' },
     evidencia: ['PR #33 (`7594530`)', 'PR #35 (`b7cd339`)', '`event-envelope.test.js`'],
     captura: {
-      file: 'github-esteban.png',
+      file: 'github-cloudevents.png',
       caption: 'GitHub: PR #33 y #35',
       shows: 'PR #33 (CloudEvents) o PR #35 (handler y plantilla del mantenimiento preventivo).',
     },
@@ -485,33 +426,29 @@ export const slides: Slide[] = [
       ],
     },
     notes: [
-      'Me tocó que el servicio entendiera los eventos de Mantenimiento.',
-      'Hice que la entrada acepte el estándar CloudEvents 1.0 además de nuestro sobre, y el handler y la plantilla del evento de mantenimiento preventivo de G3 (com.fleetops.mantenimiento.preventivo.requerido), con sus pruebas.',
-      'Evidencia: Taiga y los PR #33 y #35.',
-      'Un dato: antes de este cambio, los eventos de G3 llegaban a la DLQ como sobre inválido; ahora se procesan y generan el aviso al administrador y al técnico.',
-      'Transición: "Para saber que todo esto funciona hay que vigilarlo: Andres."',
+      'Qué se hizo: la entrada acepta el estándar CloudEvents 1.0 además del sobre propio, y hay un handler con su plantilla para el evento de mantenimiento preventivo de G3 (com.fleetops.mantenimiento.preventivo.requerido), con sus pruebas.',
+      'Un dato: antes, los eventos de G3 llegaban a la DLQ como sobre inválido; ahora se procesan y generan el aviso al administrador y al técnico.',
+      'Transición: "Para saber que todo esto funciona hay que vigilarlo."',
     ],
   },
   {
-    n: 8,
-    kind: 'member',
+    n: 7,
+    kind: 'topic',
     block: 'Bloque 5',
-    section: '05 — Andres',
+    section: '05 — Monitoreo',
     presenter: 'Andres',
     time: '1:10',
-    title: 'Andres',
-    name: 'Andres',
-    role: 'Monitoreo: stack y validación',
-    meToco: 'Con Kevin, el monitoreo; en especial, validarlo y dejar evidencia.',
-    aportes: [
-      { text: 'Pruebas locales con Docker Compose y reglas validadas con `promtool`', type: 'Configuración' },
-      { text: '`verify.sh` en la EC2 y acceso por túnel SSH a Prometheus y Grafana', type: 'Configuración' },
-      { text: 'Alertas forzadas a Firing y recuperadas; evidencias de persistencia', type: 'Documentación' },
+    title: 'Monitoreo',
+    lead: 'Prometheus, Grafana y node_exporter en la EC2; solo por túnel SSH.',
+    done: [
+      { text: 'Stack probado en local con Docker Compose; reglas validadas con `promtool`', type: 'Configuración' },
+      { text: 'Desplegado en la EC2, sin exponer nada a internet: acceso por túnel SSH', type: 'Configuración' },
+      { text: 'Alertas llevadas a Firing a propósito para comprobar que se recuperan', type: 'Documentación' },
     ],
-    dato: { value: '14/14', label: 'verificaciones de verify.sh; los datos persisten tras reiniciar' },
-    evidencia: ['`monitoring/ACCESO.md`', 'Plan de monitoreo (persona 3)', 'Capturas de verify.sh y alertas'],
+    dato: { value: '14 de 14', label: 'verificaciones de verify.sh; los datos persisten tras reiniciar' },
+    evidencia: ['`verify.sh`', '`monitoring/ACCESO.md`', 'Plan de monitoreo'],
     captura: {
-      file: 'monitoreo-andres.png',
+      file: 'monitoreo-verify.png',
       caption: 'verify.sh 14/14 o una alerta Firing → Normal',
       shows: 'verify.sh con 14/14 o una alerta que pasa de Firing a Normal.',
     },
@@ -535,35 +472,32 @@ export const slides: Slide[] = [
     },
     backup: monitoringBackup,
     notes: [
-      'Me tocó, con Kevin, el monitoreo, y en especial validarlo y dejar evidencia.',
-      'Hice las pruebas locales del stack con Docker Compose, la validación de las reglas con promtool, la ejecución de verify.sh en la EC2 y el acceso a Prometheus y Grafana por túnel SSH, porque nada de esto está expuesto a internet. Revisé los dashboards del servicio y del host, y forcé alertas a Firing para comprobar que se recuperan. Las correcciones de seguridad las coordinamos con Kevin.',
-      'Evidencia: Taiga, verify.sh y las capturas (Grafana y Prometheus quedan de respaldo en /leer).',
-      'Un dato: el dashboard tiene seis filas (servicio, notificaciones, cola y outbox, Circuit Breaker, enriquecimiento M2M y host) y hay 10 alertas; verify.sh pasa 14 de 14 y los datos persisten tras reiniciar.',
-      'Requisito: la fila M2M y las 10 alertas solo aparecen si monitoring/ se copió a /opt/fleetops-monitoring en la EC2.',
-      'Transición: "Kevin cuenta cómo lo protegimos."',
+      'Qué se hizo: Prometheus, Grafana y node_exporter en la EC2, probados antes en local con Docker Compose y con las reglas validadas por promtool. Solo se accede por túnel SSH: nada de esto está expuesto a internet. Las alertas se llevaron a Firing a propósito para comprobar que se recuperan.',
+      'Evidencia: capturas de Grafana (respaldo en /leer), verify.sh 14/14 y una alerta en Firing que vuelve a Normal.',
+      'Un dato: el dashboard tiene seis filas (servicio, notificaciones, cola y outbox, Circuit Breaker, enriquecimiento M2M y host) y hay 10 alertas; verify.sh pasa 14 de 14 verificaciones y los datos persisten tras reiniciar.',
+      'Requisito: la fila M2M y las 10 alertas solo aparecen si monitoring/ se copió a /opt/fleetops-monitoring en la EC2. Si no, decir "cinco filas y 8 alertas".',
+      'Transición: "Y así se protegió."',
     ],
   },
   {
-    n: 9,
-    kind: 'member',
+    n: 8,
+    kind: 'topic',
     block: 'Bloque 6',
-    section: '06 — Kevin',
+    section: '06 — Seguridad',
     presenter: 'Kevin',
     time: '1:10',
-    title: 'Kevin',
-    name: 'Kevin',
-    role: 'Seguridad y CloudWatch',
-    meToco: 'Con Andres, corregir lo de ZAP y Strix, el monitoreo y la métrica de CloudWatch.',
-    aportes: [
-      { text: 'F7: rechazo de `recipient_email`, errores 400/413/415 y cursor del listado', type: 'Código' },
-      { text: 'F8 en Nginx: 404 en variantes de `/metrics`, sin versión y HSTS', type: 'Configuración' },
-      { text: 'Edad del mensaje más antiguo desde CloudWatch', type: 'Código' },
+    title: 'Seguridad y CloudWatch',
+    lead: 'ZAP dio cero fallas; Strix, un agente de IA, encontró dos problemas reales.',
+    done: [
+      { text: 'Rechazo de `recipient_email`, errores 400/413/415 bien clasificados y costo del listado', type: 'Código' },
+      { text: 'Nginx endurecido: oculta métricas y versión, y agrega HSTS', type: 'Configuración' },
+      { text: 'Edad del mensaje más antiguo de la cola, leída desde CloudWatch', type: 'Código' },
     ],
     dato: { value: '0 fallas', label: 'desde fuera, tras repetir todas las pruebas' },
-    evidencia: ['10 commits (PR #21 a #29)', '`215a367` Nginx · `10c0f3f` CloudWatch', 'Informe F9'],
+    evidencia: ['Informe F9', 'Commits F7/F8', 'Panel «Mensaje más antiguo»'],
     captura: {
-      file: 'seguridad-kevin.png',
-      caption: 'Tabla F9 o commits F7/F8',
+      file: 'seguridad-hallazgos.png',
+      caption: 'Hallazgos ZAP/Strix y su verificación',
       shows: 'La tabla del informe F9 o los commits F7/F8 en GitHub.',
     },
     detail: {
@@ -581,16 +515,22 @@ export const slides: Slide[] = [
         { title: 'Contenedor', detail: '`127.0.0.1:3000`' },
       ],
     },
+    backup: [
+      {
+        file: 'grafana-cola-outbox.png',
+        caption: 'Grafana · Mensaje más antiguo (CloudWatch)',
+        shows: 'Panel «Mensaje más antiguo» con la edad leída desde CloudWatch.',
+      },
+    ],
     notes: [
-      'Me tocó, con Andres, corregir lo que encontraron ZAP y Strix, además del stack de monitoreo y la métrica de CloudWatch.',
-      'ZAP dio cero fallas; Strix, un agente de IA, encontró dos problemas reales. Corregimos que alguien pudiera elegir el correo destino: ahora responde 400. Corregimos los errores mal clasificados y el costo del listado. Endurecimos Nginx: oculta métricas y versión, y agrega HSTS. La autorización por objeto depende del Gateway, así que quedó mitigada con la cadena de defensa. También integré la edad del mensaje más antiguo desde CloudWatch.',
-      'Evidencia: Taiga, la tabla y los commits.',
-      'Un dato: repetimos todas las pruebas: lo corregido ya no se reproduce, y desde fuera el servicio no tiene ninguna falla.',
-      'Transición: "Ahora sí: todo esto funcionando en producción. Camilo."',
+      'Qué se hizo: ZAP dio cero fallas; Strix, un agente de IA, encontró dos problemas reales. Se corrigió que alguien pudiera elegir el correo destino, que ahora responde 400, los errores mal clasificados y el costo del listado. Nginx se endureció: oculta métricas y versión, y agrega HSTS.',
+      'La autorización por objeto depende del Gateway, así que quedó mitigada con la cadena de defensa. Además, la edad del mensaje más antiguo de la cola se lee desde CloudWatch.',
+      'Un dato: se repitieron todas las pruebas: lo corregido ya no se reproduce, y desde fuera el servicio no tiene ninguna falla.',
+      'Transición: "Ahora sí: todo esto funcionando en producción."',
     ],
   },
   {
-    n: 10,
+    n: 9,
     kind: 'demo',
     block: 'Bloque 7',
     section: '07 — Demo',
@@ -607,12 +547,12 @@ export const slides: Slide[] = [
       'SNS fleetops_notification_events',
     ],
     steps: [
-      { id: 'D1', who: 'Camilo', time: '0:20', title: 'Producción en vivo', shows: 'Log de la EC2, Firestore real y buzón de Gmail' },
-      { id: 'D2', who: 'Camilo', time: '1:50', title: 'Los 5 eventos y los correos reales', shows: 'Correos en Gmail con la placa y el nombre del conductor' },
-      { id: 'D3', who: 'Camilo', time: '0:50', title: 'Lo que quedó en Firestore', shows: '`notifications`, `outbox_events`, `processed_events`, `vehicle_catalog`' },
-      { id: 'D4', who: 'Camilo', time: '1:00', title: 'Consultar y reconocer por el API Gateway', shows: 'Token de Cognito, reconocimiento idempotente, `401` sin token' },
-      { id: 'D5', who: 'Camilo', time: '1:10', title: 'Duplicado y mensaje malo', shows: 'Mismo `event_id`, sin segundo correo; sobre inválido a la DLQ' },
-      { id: 'D6', who: 'Camilo', time: '0:20', title: 'Recapitulación', shows: 'Una frase' },
+      { id: 'D1', time: '0:20', title: 'Producción en vivo', shows: 'Log de la EC2, Firestore real y buzón de Gmail' },
+      { id: 'D2', time: '1:50', title: 'Los 5 eventos y los correos reales', shows: 'Correos en Gmail con la placa y el nombre del conductor' },
+      { id: 'D3', time: '0:50', title: 'Lo que quedó en Firestore', shows: '`notifications`, `outbox_events`, `processed_events`, `vehicle_catalog`' },
+      { id: 'D4', time: '1:00', title: 'Consultar y reconocer por el API Gateway', shows: 'Token de Cognito, reconocimiento idempotente, `401` sin token' },
+      { id: 'D5', time: '1:10', title: 'Duplicado y mensaje malo', shows: 'Mismo `event_id`, sin segundo correo; sobre inválido a la DLQ' },
+      { id: 'D6', time: '0:20', title: 'Recapitulación', shows: 'Una frase' },
     ],
     backup: [
       {
@@ -627,14 +567,38 @@ export const slides: Slide[] = [
       },
     ],
     notes: [
-      'Camilo maneja y narra toda la demo desde su pantalla: ventanas A (log de la EC2), B (comandos), C (Gmail) y D (Firestore).',
+      'Camilo comparte su pantalla y narra toda la demo: ventanas A (log de la EC2), B (comandos), C (Gmail) y D (Firestore).',
       'D1 (0:20): "Esto no es local. El log del contenedor en la EC2, el Firestore real y el buzón del administrador."',
       'D2 (1:50): cinco eventos, uno por cada grupo. La EC2 los procesa; llegan los correos. Abrir el del incidente: el asunto dice la placa (el evento solo traía un UUID; se pidió a G7 con token M2M) y en el cuerpo aparece el nombre del conductor, guardado a partir de los eventos de G9. Si un correo tarda, pasar a D3 y volver al buzón.',
       'D3 (0:50): notifications (CRITICAL, SENT, recipient_email, subject con placa), outbox_events en PUBLISHED, processed_events y vehicle_catalog.',
       'D4 (1:00): alertas críticas pendientes por el API Gateway, reconocimiento dos veces sin error (idempotente) y 401 sin token.',
       'D5 (1:10): mismo event_id → result=duplicate, sin correo nuevo. Sobre inválido → DLQ con INVALID_ENVELOPE.',
-      'D6 (0:20): recapitular en una frase. Transición: "Cristian cierra."',
-      'Si la demo va atrasada más de 1 min: saltar D5. Si un paso falla dos veces: "pasamos al respaldo".',
+      'D6 (0:20): recapitular en una frase. Transición: "Para cerrar, quién hizo qué."',
+      'Si la demo va atrasada más de 1 min: saltar D5 y decir "la DLQ ya la vieron en Grafana". Si un paso falla dos veces: "pasamos al respaldo".',
+    ],
+  },
+  {
+    n: 10,
+    kind: 'who',
+    block: 'Bloque 8',
+    section: '08 — Quién hizo qué',
+    presenter: 'Cristian',
+    time: '1:00',
+    title: '6 integrantes · 9 responsabilidades',
+    headers: ['Integrante', 'Qué hizo'],
+    rows: [
+      { member: 'Camilo', did: 'Arquetipo del microservicio: arquitectura, cola y despacho, API, CI/CD, M2M y la demo' },
+      { member: 'Cristian', did: 'Documentación (DAS y arquitectura) y modelo de datos en Firestore: reglas e índices' },
+      { member: 'Jhon', did: 'AWS: colas, topics, IAM y EC2' },
+      { member: 'Esteban', did: 'CloudEvents en la entrada y evento de mantenimiento preventivo' },
+      { member: 'Andres', did: 'Monitoreo y su validación: pruebas, `verify.sh`, alertas y evidencias; coordinó con Kevin las correcciones de seguridad' },
+      { member: 'Kevin', did: 'Correcciones de seguridad Strix/ZAP, endurecimiento de Nginx y métrica de CloudWatch; stack de monitoreo con Andres' },
+    ],
+    coordination: 'Coordinación por WhatsApp · tareas en Taiga',
+    notes: [
+      'Seis personas, nueve responsabilidades. Leer la tabla, una línea por integrante.',
+      'Nos coordinamos por WhatsApp y llevamos las tareas en Taiga.',
+      'La tabla de quién hizo qué nunca se recorta.',
     ],
   },
   {
@@ -643,7 +607,7 @@ export const slides: Slide[] = [
     block: 'Bloque 8',
     section: '08 — Cierre',
     presenter: 'Cristian',
-    time: '0:30',
+    time: '1:00',
     title: 'Estado',
     infra: {
       label: 'Producción',
@@ -665,20 +629,20 @@ export const slides: Slide[] = [
       {
         heading: 'En camino',
         chip: 'Pendiente',
-        items: ['Aplicar las filter policies con los productores', 'Lista de orígenes permitidos (allowlist de `source`)'],
+        items: ['Filter policies con los productores', 'Lista de orígenes permitidos (allowlist de `source`)'],
       },
       {
         heading: 'Fuera de nuestro alcance',
         chip: 'Depende de otros',
-        items: ['Cerrar contratos y pruebas con los seis productores', 'Autorización por objeto en el API Gateway'],
+        items: ['Contratos y pruebas con los seis productores', 'Autorización por objeto en el API Gateway'],
       },
     ],
-    finalLine: 'Seis personas, nueve responsabilidades. Gracias.',
+    finalLine: 'Gracias.',
     notes: [
       'Hoy en producción: todo lo que vieron, con monitoreo, seguridad y CI/CD.',
-      'En camino: aplicar las filter policies y la lista de orígenes permitidos con los productores.',
-      'Depende de otros: cerrar contratos y pruebas con los seis productores, y la autorización por objeto en el Gateway.',
-      'Seis personas, nueve responsabilidades y un servicio que no pierde eventos, no duplica avisos y se puede vigilar. Gracias.',
+      'En camino: las filter policies y la lista de orígenes permitidos.',
+      'Depende de otros: contratos con los seis productores y la autorización por objeto en el Gateway.',
+      'Un servicio que no pierde eventos, no duplica avisos y se puede vigilar. Gracias.',
     ],
   },
   {

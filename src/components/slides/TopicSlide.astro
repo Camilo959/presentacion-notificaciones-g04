@@ -1,5 +1,5 @@
 ---
-import { TAIGA_URL, deck, statusTone, type ContributionType, type MemberSlide } from '../../data/slides';
+import { deck, statusTone, type TopicSlide, type WorkType } from '../../data/slides';
 import Capture from '../Capture.astro';
 import Chip from '../Chip.astro';
 import DefenseChain from '../diagrams/DefenseChain.astro';
@@ -8,7 +8,7 @@ import Rich from '../Rich.astro';
 import SlideHeader from '../SlideHeader.astro';
 
 interface Props {
-  slide: MemberSlide;
+  slide: TopicSlide;
   level: 1 | 2;
   id: string;
 }
@@ -16,29 +16,24 @@ interface Props {
 const { slide, level, id } = Astro.props;
 const Sub = level === 1 ? 'h2' : 'h3';
 const detail = slide.detail;
-const typeTone: Record<ContributionType, 'sage' | 'neutral'> = {
+const typeTone: Record<WorkType, 'sage' | 'neutral'> = {
   Código: 'sage',
   Configuración: 'neutral',
   Documentación: 'neutral',
 };
 ---
 
-<div class="slide member" style="grid-template-rows: 1fr;">
+<div class="slide" style="grid-template-rows: 1fr;">
   <div class="col-span-5 flex min-h-0 flex-col">
-    <SlideHeader section={slide.section} title={slide.name} id={id} level={level}>
-      <p class="text-body text-muted">{slide.role}</p>
+    <SlideHeader section={slide.section} title={slide.title} id={id} level={level}>
+      <p class="text-small text-muted"><Rich text={slide.lead} /></p>
     </SlideHeader>
 
-    <div class="mt-[1.4cqw] flex flex-col gap-[0.4cqw]">
-      <Sub class="label">{deck.ui.meToco}</Sub>
-      <p class="text-small text-ink">{slide.meToco}</p>
-    </div>
-
-    <div class="mt-[1.2cqw]">
-      <Sub class="label">{deck.ui.hice}</Sub>
+    <div class="mt-[1.8cqw]">
+      <Sub class="label">{deck.ui.done}</Sub>
       <ul class="mt-[0.5cqw]">
         {
-          slide.aportes.map((a) => (
+          slide.done.map((a) => (
             <li class="grid grid-cols-[1fr_auto] items-baseline gap-x-[1cqw] border-t border-line py-[0.45cqw] text-[length:var(--text-small)] leading-snug text-ink">
               <span>
                 <Rich text={a.text} />
@@ -69,9 +64,6 @@ const typeTone: Record<ContributionType, 'sage' | 'neutral'> = {
           }
         </ul>
       </div>
-      <a class="taiga" href={slide.taiga ?? TAIGA_URL} target="_blank" rel="noopener noreferrer">
-        {deck.ui.taiga}<span class="sr-only">{` ${deck.ui.newTab}`}</span>
-      </a>
     </div>
   </div>
 
@@ -193,24 +185,6 @@ const typeTone: Record<ContributionType, 'sage' | 'neutral'> = {
 </div>
 
 <style>
-  .taiga {
-    flex: none;
-    padding: 0.5em 1em 0.52em;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 999px;
-    font-size: var(--text-label);
-    line-height: 1.2;
-    font-weight: 500;
-    color: var(--color-ink);
-    white-space: nowrap;
-    text-decoration: none;
-  }
-
-  .taiga:hover {
-    border-color: var(--color-sage-deep);
-    color: var(--color-sage-deep);
-  }
-
   .envelopes th,
   .envelopes td {
     padding-top: 0.35cqw;

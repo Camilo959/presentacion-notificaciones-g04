@@ -18,7 +18,7 @@ npm run preview   # sirve dist/ en local
 | Ruta | Qué es |
 | --- | --- |
 | `/` | Redirige a `/1` |
-| `/1` … `/12` | Una diapositiva por URL: título, contexto, equipo, una por integrante (4–9), demo, cierre y preguntas |
+| `/1` … `/12` | Una diapositiva por URL: título, contexto, seis temas (3–8), demo, quién hizo qué, cierre y preguntas |
 | `/leer` | Modo lectura: todas las diapositivas con sus notas del orador y las capturas de respaldo (Grafana, Prometheus y demo) |
 
 Teclado: `→`, `Espacio` o `PageDown` avanzan; `←` o `PageUp` retroceden; `Inicio`/`Fin`; `F` pantalla completa. Clic en la mitad derecha avanza y en la izquierda retrocede.
@@ -31,12 +31,12 @@ Capturas: se copian a `public/capturas/` con estos nombres. Mientras falten, se 
 
 | Archivo | Dónde |
 | --- | --- |
-| `firebase-cristian.png` | Diapositiva 4 (Cristian) |
-| `aws-jhon.png` | Diapositiva 5 (Jhon) |
-| `github-camilo.png` | Diapositiva 6 (Camilo) |
-| `github-esteban.png` | Diapositiva 7 (Esteban) |
-| `monitoreo-andres.png` | Diapositiva 8 (Andres) |
-| `seguridad-kevin.png` | Diapositiva 9 (Kevin) |
+| `firebase-modelo.png` | Diapositiva 3 (datos) |
+| `aws-consola.png` | Diapositiva 4 (AWS) |
+| `github-actions.png` | Diapositiva 5 (arquitectura) |
+| `github-cloudevents.png` | Diapositiva 6 (CloudEvents) |
+| `monitoreo-verify.png` | Diapositiva 7 (monitoreo) |
+| `seguridad-hallazgos.png` | Diapositiva 8 (seguridad) |
 | `grafana-servicio.png`, `grafana-notificaciones.png`, `grafana-cola-outbox.png`, `grafana-m2m.png`, `grafana-alertas.png`, `prometheus-targets.png` | `/leer` (respaldo del monitoreo) |
 | `correo-incidente.png` | `/leer` (respaldo de la demo) |
 | `firestore-notifications.png` | `/leer` (respaldo de la demo) |

@@ -1,0 +1,86 @@
+---
+import { TAIGA_URL, deck, type WhoSlide } from '../../data/slides';
+import Rich from '../Rich.astro';
+import SlideHeader from '../SlideHeader.astro';
+
+interface Props {
+  slide: WhoSlide;
+  level: 1 | 2;
+  id: string;
+}
+
+const { slide, level, id } = Astro.props;
+---
+
+<div class="slide" style="grid-template-rows: auto 1fr auto;">
+  <SlideHeader class="col-span-12" section={slide.section} title={slide.title} id={id} level={level} />
+
+  <div class="col-span-12 min-h-0 self-center">
+    <table class="table who">
+      <thead>
+        <tr>
+          {slide.headers.map((h) => <th scope="col">{h}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          slide.rows.map((row) => (
+            <tr>
+              <th scope="row" class="w-[16cqw] font-semibold text-ink">{row.member}</th>
+              <td class="text-muted">
+                <Rich text={row.did} />
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-span-12 flex items-center justify-between gap-[2cqw] pb-[2.6cqw]">
+    <p class="text-[length:var(--text-label)] text-muted">{slide.coordination}</p>
+    <a class="taiga" href={TAIGA_URL} target="_blank" rel="noopener noreferrer">
+      {deck.ui.taiga}<span class="sr-only">{` ${deck.ui.newTab}`}</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .who th,
+  .who td {
+    padding-top: 0.75cqw;
+    padding-bottom: 0.75cqw;
+    font-size: var(--text-small);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .who tbody th {
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .who thead th {
+    font-size: var(--text-label);
+  }
+
+  .taiga {
+    flex: none;
+    padding: 0.5em 1em 0.52em;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    font-size: var(--text-label);
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--color-ink);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .taiga:hover {
+    border-color: var(--color-sage-deep);
+    color: var(--color-sage-deep);
+  }
+</style>
