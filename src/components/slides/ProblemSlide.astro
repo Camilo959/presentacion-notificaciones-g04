@@ -1,0 +1,39 @@
+---
+import type { ProblemSlide } from '../../data/slides';
+import Rich from '../Rich.astro';
+import SlideHeader from '../SlideHeader.astro';
+
+interface Props {
+  slide: ProblemSlide;
+  level: 1 | 2;
+  id: string;
+}
+
+const { slide, level, id } = Astro.props;
+---
+
+<div class="slide">
+  <SlideHeader class="col-span-10" section={slide.section} title={slide.title} id={id} level={level} />
+
+  <p class="col-span-5 self-start text-lead text-muted [&_strong]:font-medium [&_strong]:text-ink">
+    <Rich text={slide.statement} />
+  </p>
+
+  <ol class="col-span-6 col-start-7 self-start">
+    {
+      slide.events.map((event) => (
+        <li class="grid grid-cols-[4.2cqw_1fr] items-baseline gap-x-[1.2cqw] border-t border-line py-[1.05cqw] last:border-b">
+          <span class="num text-small font-semibold text-sage-deep">{event.group}</span>
+          <span class="flex flex-col gap-[0.25cqw]">
+            <span class="text-body text-ink">{event.name}</span>
+            <span class="text-[length:var(--text-label)] text-muted">
+              {event.producer}
+              {' · '}
+              <code>{event.type}</code>
+            </span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>

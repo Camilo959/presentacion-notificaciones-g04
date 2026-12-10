@@ -1,0 +1,35 @@
+---
+import { deck, type QuestionsSlide } from '../../data/slides';
+
+interface Props {
+  slide: QuestionsSlide;
+  level: 1 | 2;
+  id: string;
+  /** En modo lectura no se enlaza a sí mismo. */
+  showReadLink?: boolean;
+}
+
+const { slide, level, id, showReadLink = true } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+const [num, ...rest] = slide.section.split(' — ');
+---
+
+<div class="slide">
+  <p class="eyebrow col-span-12"><b>{num}</b>{` — ${rest.join(' — ')}`}</p>
+  <div class="col-span-9 flex min-h-0 flex-col justify-end">
+    <Heading id={id} class="text-display font-medium text-ink">{slide.word}</Heading>
+    <p class="mt-[1.6cqw] text-body text-muted">{deck.title}</p>
+  </div>
+  {
+    showReadLink && (
+      <p class="col-span-3 self-end text-right">
+        <a
+          href="/leer"
+          class="text-[length:var(--text-label)] text-muted underline decoration-line-strong underline-offset-4 hover:text-sage-deep hover:decoration-sage-deep"
+        >
+          {`/leer · ${slide.readLabel}`}
+        </a>
+      </p>
+    )
+  }
+</div>

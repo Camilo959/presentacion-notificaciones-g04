@@ -1,0 +1,15 @@
+---
+import { parseRich } from '../lib/rich';
+
+interface Props {
+  text: string;
+}
+
+const parts = parseRich(Astro.props.text);
+---
+
+{
+  parts.map((part) =>
+    part.kind === 'code' ? <code>{part.value}</code> : part.kind === 'strong' ? <strong>{part.value}</strong> : part.value,
+  )
+}

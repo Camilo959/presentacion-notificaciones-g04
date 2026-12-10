@@ -1,0 +1,116 @@
+---
+import { deck, pad, total, type Slide } from '../data/slides';
+
+interface Props {
+  slide: Slide;
+}
+
+const { slide } = Astro.props;
+const progress = (slide.n / total) * 100;
+const prev = slide.n > 1 ? slide.n - 1 : null;
+const next = slide.n < total ? slide.n + 1 : null;
+---
+
+<div class="chrome">
+  <nav class="chrome__nav" aria-label={deck.ui.nav}>
+    {
+      prev ? (
+        <a href={`/${prev}`} data-nav-dir="back" aria-label={deck.ui.prev}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+        </a>
+      ) : (
+        <span class="chrome__nav-off" aria-hidden="true" />
+      )
+    }
+    {
+      next ? (
+        <a href={`/${next}`} data-nav-dir="forward" aria-label={deck.ui.next}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+        </a>
+      ) : (
+        <span class="chrome__nav-off" aria-hidden="true" />
+      )
+    }
+  </nav>
+  <p class="chrome__meta num">
+    {`${pad(slide.n)} / ${pad(total)} · ${slide.presenter} · ${slide.time}`}
+  </p>
+  <div
+    class="chrome__progress"
+    role="progressbar"
+    aria-label={deck.ui.progress}
+    aria-valuemin="1"
+    aria-valuemax={total}
+    aria-valuenow={slide.n}
+  >
+    <span style={`width:${progress}%`}></span>
+  </div>
+</div>
+
+<style>
+  .chrome {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 5.4cqw;
+    pointer-events: none;
+  }
+
+  .chrome__meta {
+    position: absolute;
+    right: 5.6cqw;
+    bottom: 2cqw;
+    margin: 0;
+    font-size: var(--text-label);
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+
+  .chrome__nav {
+    position: absolute;
+    left: calc(5.6cqw - 8px);
+    bottom: calc(2cqw - 7px);
+    display: flex;
+    gap: 2px;
+    pointer-events: auto;
+  }
+
+  .chrome__nav a,
+  .chrome__nav-off {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: var(--color-muted);
+  }
+
+  .chrome__nav a:hover {
+    background: var(--color-sage-soft);
+    color: var(--color-sage-deep);
+  }
+
+  .chrome__nav svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chrome__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-line);
+  }
+
+  .chrome__progress span {
+    display: block;
+    height: 100%;
+    background: var(--color-sage-deep);
+  }
+</style>

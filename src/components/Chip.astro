@@ -1,0 +1,52 @@
+---
+import type { Tone } from '../data/slides';
+
+interface Props {
+  tone?: Tone;
+  mono?: boolean;
+  class?: string;
+}
+
+const { tone = 'neutral', mono = false, class: className } = Astro.props;
+---
+
+<span class:list={['chip', `chip--${tone}`, { 'chip--mono': mono }, className]}><slot /></span>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.32em 0.72em 0.34em;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: var(--text-label);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip--sage {
+    background: var(--color-sage-soft);
+    color: var(--color-sage-deep);
+  }
+
+  .chip--neutral {
+    background: transparent;
+    border-color: var(--color-line-strong);
+    color: var(--color-muted);
+  }
+
+  .chip--alert {
+    background: var(--color-alert-soft);
+    color: var(--color-alert);
+  }
+
+  .chip--mono {
+    font-family: var(--font-mono);
+    font-size: calc(var(--text-label) * 0.98);
+    letter-spacing: 0;
+  }
+</style>

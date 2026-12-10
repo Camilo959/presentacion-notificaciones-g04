@@ -1,0 +1,134 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { deck } from '../data/slides';
+
+interface Props {
+  title: string;
+  /** Página de diapositiva (pantalla completa) o modo lectura (scroll). */
+  mode: 'slide' | 'read';
+}
+
+const { title, mode } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-mode={mode}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={deck.description} />
+    <meta name="theme-color" content="#f6f5f0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import { navigate } from 'astro:transitions/client';
+
+      // Dirección de la última navegación: decide hacia dónde se desplaza la transición.
+      let direction: 'forward' | 'back' = 'forward';
+
+      const setDirection = (value: 'forward' | 'back') => {
+        direction = value;
+        document.documentElement.dataset.dir = value;
+      };
+
+      // Astro copia los atributos del <html> nuevo al cambiar de página; se restaura la dirección.
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.dataset.dir = direction;
+      });
+
+      const state = () => {
+        const el = document.querySelector<HTMLElement>('[data-deck]');
+        if (!el) return null;
+        return { current: Number(el.dataset.current), total: Number(el.dataset.total) };
+      };
+
+      const go = (target: number) => {
+        const s = state();
+        if (!s) return;
+        const next = Math.min(Math.max(target, 1), s.total);
+        if (next === s.current) return;
+        setDirection(next < s.current ? 'back' : 'forward');
+        navigate(`/${next}`);
+      };
+
+      const toggleFullscreen = () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen?.();
+      };
+
+      document.addEventListener('keydown', (event) => {
+        const s = state();
+        if (!s || event.defaultPrevented) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+        const onControl = Boolean(target?.closest('a, button'));
+
+        switch (event.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+            go(s.current + 1);
+            break;
+          case ' ':
+            if (onControl) return;
+            go(event.shiftKey ? s.current - 1 : s.current + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            go(s.current - 1);
+            break;
+          case 'Home':
+            go(1);
+            break;
+          case 'End':
+            go(s.total);
+            break;
+          case 'f':
+          case 'F':
+            toggleFullscreen();
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+      });
+
+      // Clic en la mitad derecha avanza; en la izquierda retrocede. Los enlaces conservan su clic.
+      document.addEventListener('click', (event) => {
+        const s = state();
+        if (!s || event.button !== 0) return;
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest<HTMLElement>('a, button');
+        if (link) {
+          const dir = link.dataset.navDir;
+          if (dir === 'back' || dir === 'forward') setDirection(dir);
+          return;
+        }
+        if (!target?.closest('[data-deck]')) return;
+        if (window.getSelection()?.toString()) return;
+        go(event.clientX < window.innerWidth / 2 ? s.current - 1 : s.current + 1);
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html[data-mode='slide'],
+  html[data-mode='slide'] body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Dirección hacia atrás: el desplazamiento se invierte. */
+  html[data-dir='back']::view-transition-old(stage) {
+    animation-name: slide-out-backward !important;
+  }
+  html[data-dir='back']::view-transition-new(stage) {
+    animation-name: slide-in-backward !important;
+  }
+</style>

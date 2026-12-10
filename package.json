@@ -1,0 +1,27 @@
+{
+  "name": "presentacion-notificaciones",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Diapositivas de la presentación final del microservicio de Notificaciones de FleetOps (G04).",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3"
+  }
+}

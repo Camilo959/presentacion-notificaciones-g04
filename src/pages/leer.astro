@@ -1,0 +1,66 @@
+---
+import Capture from '../components/Capture.astro';
+import Rich from '../components/Rich.astro';
+import SlideView from '../components/SlideView.astro';
+import { deck, pad, total, slides } from '../data/slides';
+import Deck from '../layouts/Deck.astro';
+---
+
+<Deck title={`${deck.readTitle} — ${deck.title}`} mode="read">
+  <main class="mx-auto max-w-[1120px] px-6 py-16 md:px-10">
+    <header class="max-w-[60ch]">
+      <p class="eyebrow">{deck.title}</p>
+      <h1 class="mt-4 text-[clamp(40px,5vw,64px)] leading-[1.04] font-medium tracking-[-0.028em] text-ink">
+        {deck.readTitle}
+      </h1>
+      <p class="mt-5 text-[19px] leading-relaxed text-muted">{deck.ui.readIntro}</p>
+      <p class="mt-6 text-[15px]">
+        <a class="text-sage-deep underline underline-offset-4" href="/1">{deck.ui.backToDeck}</a>
+      </p>
+    </header>
+
+    <ol class="mt-16 flex flex-col gap-20">
+      {
+        slides.map((slide) => {
+          const headingId = `leer-s${slide.n}`;
+          return (
+            <li>
+              <section aria-labelledby={headingId} id={`s${slide.n}`} class="scroll-mt-8">
+                <p class="eyebrow mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="num">{`${pad(slide.n)} / ${pad(total)} · ${slide.block} · ${slide.presenter} · ${slide.time}`}</span>
+                  <a class="normal-case tracking-normal text-sage-deep underline underline-offset-4" href={`/${slide.n}`}>
+                    {deck.ui.present}
+                  </a>
+                </p>
+                <div class="stage stage--doc">
+                  <SlideView slide={slide} level={2} id={headingId} />
+                </div>
+
+                {slide.kind === 'demo' && (
+                  <div class="mt-8 grid gap-6 sm:grid-cols-2">
+                    {slide.backup.map((capture) => (
+                      <div class="aspect-[16/10] [container-type:inline-size]">
+                        <Capture capture={capture} class="h-full" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div class="mt-8 grid gap-4 md:grid-cols-[180px_1fr]">
+                  <h3 class="label pt-1">{deck.ui.notes}</h3>
+                  <ul class="flex max-w-[68ch] flex-col gap-3 text-[18px] leading-relaxed text-ink">
+                    {slide.notes.map((note) => (
+                      <li class="border-l border-line pl-4">
+                        <Rich text={note} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </main>
+</Deck>

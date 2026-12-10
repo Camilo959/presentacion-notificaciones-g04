@@ -1,0 +1,223 @@
+---
+import type { ContextSlide } from '../../data/slides';
+
+interface Props {
+  diagram: ContextSlide['diagram'];
+  uid: string;
+  title: string;
+}
+
+const { diagram: d, uid, title } = Astro.props;
+const arrow = `arrow-${uid}`;
+
+// Geometría (unidades del viewBox 1200 × 444). Los textos vienen de los datos.
+const P = { x: 0, w: 168, h: 38, gap: 8, top: 8 };
+const producers = d.producers.map((node, i) => {
+  const y = P.top + i * (P.h + P.gap);
+  return { ...node, y, cy: y + P.h / 2 };
+});
+const trunkX = 198;
+const busTop = producers[0]?.cy ?? 0;
+const busBottom = producers.at(-1)?.cy ?? 0;
+const midY = 142;
+
+const sns = { x: 228, y: 114, w: 144, h: 56 };
+const queue = { x: 404, y: 114, w: 180, h: 56 };
+const svc = { x: 614, y: 86, w: 226, h: 112 };
+
+const O = { x: 900, w: 300, h: 50 };
+const outputs = [
+  { key: 'gmail', node: d.outputs.gmail, y: 8, tone: 'base' },
+  { key: 'topic', node: d.outputs.topic, y: 68, tone: 'base', mono: true },
+  { key: 'dlq', node: d.outputs.dlq, y: 128, tone: 'alert', mono: true },
+  { key: 'firestore', node: d.outputs.firestore, y: 188, tone: 'base' },
+].map((o) => ({ ...o, cy: o.y + O.h / 2 }));
+const outTrunkX = 870;
+
+const m2mY = 300;
+const m2mH = 46;
+const m2mCy = m2mY + m2mH / 2;
+const m2mFromX = 700;
+const gw = { x: 888, w: 136 };
+const targets = { x: 1048, w: 152 };
+
+const inY = 390;
+const inH = 46;
+const inCy = inY + inH / 2;
+const fe = { x: 0, w: 168 };
+const igw = { x: 228, w: 210 };
+const ngx = { x: 478, w: 120 };
+const restX = 636;
+---
+
+<svg class="ctx" viewBox="0 0 1200 444" role="img" aria-labelledby={`${uid}-t`}>
+  <title id={`${uid}-t`}>{title}</title>
+  <defs>
+    <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1.5 1.5 9 5 1.5 8.5" class="ah"></path>
+    </marker>
+  </defs>
+
+  <!-- Productores → SNS -->
+  {
+    producers.map((p) => (
+      <g>
+        <rect x={P.x} y={p.y} width={P.w} height={P.h} rx="12" class:list={['node', { 'node--pending': p.pending }]} />
+        <text x={P.x + 14} y={p.cy + 5} class="t-strong">{p.title}</text>
+        <text x={P.x + 46} y={p.cy + 5} class="t-sub">{p.sub}</text>
+        <path d={`M${P.x + P.w} ${p.cy} H${trunkX}`} class:list={['edge', { 'edge--pending': p.pending }]} />
+      </g>
+    ))
+  }
+  <path d={`M${trunkX} ${busTop} V${busBottom}`} class="edge"></path>
+  <path d={`M${trunkX} ${midY} H${sns.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+
+  <rect x={sns.x} y={sns.y} width={sns.w} height={sns.h} rx="12" class="node"></rect>
+  <text x={sns.x + 14} y={sns.y + 24} class="t-strong">{d.sns.title}</text>
+  <text x={sns.x + 14} y={sns.y + 43} class="t-sub">{d.sns.sub}</text>
+  <path d={`M${sns.x + sns.w} ${midY} H${queue.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+
+  <rect x={queue.x} y={queue.y} width={queue.w} height={queue.h} rx="12" class="node"></rect>
+  <text x={queue.x + 14} y={queue.y + 24} class="t-strong t-mono">{d.queue.title}</text>
+  <text x={queue.x + 14} y={queue.y + 43} class="t-sub">{d.queue.sub}</text>
+  <path d={`M${queue.x + queue.w} ${midY} H${svc.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+
+  <!-- Servicio -->
+  <rect x={svc.x} y={svc.y} width={svc.w} height={svc.h} rx="12" class="node node--focus"></rect>
+  <text x={svc.x + 18} y={svc.y + 38} class="t-focus">{d.service.title}</text>
+  <text x={svc.x + 18} y={svc.y + 64} class="t-sub t-sub--focus">{d.service.sub}</text>
+  <text x={svc.x + 18} y={svc.y + 84} class="t-sub t-sub--focus">{d.service.sub2}</text>
+
+  <!-- Salidas -->
+  <path d={`M${svc.x + svc.w} ${midY} H${outTrunkX}`} class="edge"></path>
+  <path d={`M${outTrunkX} ${outputs[0]?.cy} V${outputs.at(-1)?.cy}`} class="edge"></path>
+  {
+    outputs.map((o) => (
+      <g>
+        <path d={`M${outTrunkX} ${o.cy} H${O.x}`} class="edge" marker-end={`url(#${arrow})`} />
+        <rect x={O.x} y={o.y} width={O.w} height={O.h} rx="12" class:list={['node', { 'node--alert': o.tone === 'alert' }]} />
+        <text x={O.x + 14} y={o.y + 21} class:list={['t-strong', { 't-mono': o.mono, 't-alert': o.tone === 'alert' }]}>
+          {o.node.title}
+        </text>
+        <text x={O.x + 14} y={o.y + 39} class="t-sub">{o.node.sub}</text>
+      </g>
+    ))
+  }
+
+  <!-- Consulta M2M -->
+  <path d={`M${m2mFromX} ${svc.y + svc.h} V${m2mCy} H${gw.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+  <text x={m2mFromX + 12} y={m2mCy + 19} class="t-edge">{d.m2m.edge}</text>
+  <rect x={gw.x} y={m2mY} width={gw.w} height={m2mH} rx="12" class="node"></rect>
+  <text x={gw.x + 12} y={m2mY + 19} class="t-strong">{d.m2m.gateway.title}</text>
+  <text x={gw.x + 12} y={m2mY + 36} class="t-sub">{d.m2m.gateway.sub}</text>
+  <path d={`M${gw.x + gw.w} ${m2mCy} H${targets.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+  <rect x={targets.x} y={m2mY} width={targets.w} height={m2mH} rx="12" class="node"></rect>
+  <text x={targets.x + 12} y={m2mY + 19} class="t-strong">{d.m2m.targets.title}</text>
+  <text x={targets.x + 12} y={m2mY + 36} class="t-sub">{d.m2m.targets.sub}</text>
+
+  <!-- Entrada del frontend -->
+  <rect x={fe.x} y={inY} width={fe.w} height={inH} rx="12" class="node"></rect>
+  <text x={fe.x + 14} y={inCy + 5} class="t-strong">{d.inbound.frontend.title}</text>
+  <path d={`M${fe.x + fe.w} ${inCy} H${igw.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+  <rect x={igw.x} y={inY} width={igw.w} height={inH} rx="12" class="node"></rect>
+  <text x={igw.x + 14} y={inCy + 5} class="t-strong">{d.inbound.gateway.title}</text>
+  <path d={`M${igw.x + igw.w} ${inCy} H${ngx.x}`} class="edge" marker-end={`url(#${arrow})`}></path>
+  <rect x={ngx.x} y={inY} width={ngx.w} height={inH} rx="12" class="node"></rect>
+  <text x={ngx.x + 14} y={inCy + 5} class="t-strong">{d.inbound.nginx.title}</text>
+  <path d={`M${ngx.x + ngx.w} ${inCy} H${restX} V${svc.y + svc.h}`} class="edge" marker-end={`url(#${arrow})`}></path>
+  <text x={restX + 10} y={inY - 22} class="t-edge">{d.inbound.edge}</text>
+
+  <!-- Leyenda -->
+  <path d="M0 300 H34" class="edge edge--pending"></path>
+  <text x="44" y="304" class="t-edge">{d.legend.pending}</text>
+</svg>
+
+<style>
+  .ctx {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+
+  .node {
+    fill: var(--color-surface);
+    stroke: var(--color-line-strong);
+    stroke-width: 1;
+  }
+
+  .node--pending {
+    stroke-dasharray: 4 4;
+  }
+
+  .node--focus {
+    fill: var(--color-sage-soft);
+    stroke: var(--color-sage-deep);
+    stroke-width: 1.5;
+  }
+
+  .node--alert {
+    stroke: var(--color-alert);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .edge--pending {
+    stroke-dasharray: 4 4;
+  }
+
+  .ah {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  text {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .t-strong {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-ink);
+  }
+
+  .t-mono {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .t-alert {
+    fill: var(--color-alert);
+  }
+
+  .t-sub {
+    font-size: 13px;
+    fill: var(--color-muted);
+  }
+
+  .t-focus {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    fill: var(--color-sage-deep);
+  }
+
+  .t-sub--focus {
+    fill: var(--color-sage-deep);
+  }
+
+  .t-edge {
+    font-size: 12.5px;
+    fill: var(--color-muted);
+  }
+</style>

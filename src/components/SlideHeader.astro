@@ -1,0 +1,27 @@
+---
+interface Props {
+  section: string;
+  title: string;
+  id: string;
+  level: 1 | 2;
+  class?: string;
+}
+
+const { section, title, id, level, class: className } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+const [num, ...rest] = section.split(' — ');
+---
+
+<header class:list={['slide-header', className]}>
+  <p class="eyebrow"><b>{num}</b>{rest.length > 0 ? ` — ${rest.join(' — ')}` : ''}</p>
+  <Heading id={id} class="text-title font-medium text-ink">{title}</Heading>
+  <slot />
+</header>
+
+<style>
+  .slide-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1cqw;
+  }
+</style>

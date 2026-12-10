@@ -1,0 +1,35 @@
+---
+import type { ContextSlide } from '../../data/slides';
+import ContextDiagram from '../diagrams/ContextDiagram.astro';
+import Rich from '../Rich.astro';
+import SlideHeader from '../SlideHeader.astro';
+
+interface Props {
+  slide: ContextSlide;
+  level: 1 | 2;
+  id: string;
+}
+
+const { slide, level, id } = Astro.props;
+---
+
+<div class="slide">
+  <SlideHeader class="col-span-6" section={slide.section} title={slide.title} id={id} level={level}>
+    <p class="max-w-[46ch] text-small text-muted"><Rich text={slide.lead} /></p>
+  </SlideHeader>
+
+  <dl class="col-span-6 self-end">
+    {
+      slide.facts.map((fact) => (
+        <div class="grid grid-cols-[9cqw_1fr] items-baseline gap-x-[1cqw] border-t border-line py-[0.55cqw]">
+          <dt class="label">{fact.label}</dt>
+          <dd class="mono text-[length:var(--text-label)] text-ink">{fact.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="col-span-12 min-h-0">
+    <ContextDiagram diagram={slide.diagram} uid={`ctx-${slide.n}-${level}`} title={slide.title} />
+  </div>
+</div>

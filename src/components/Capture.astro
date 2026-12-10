@@ -1,0 +1,96 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Capture } from '../data/slides';
+import { plain } from '../lib/rich';
+import Rich from './Rich.astro';
+
+interface Props {
+  capture: Capture;
+  class?: string;
+}
+
+const { capture, class: className } = Astro.props;
+// Se comprueba al generar el sitio: si la captura aún no está en public/capturas/, se muestra el placeholder.
+const exists = existsSync(join(process.cwd(), 'public', 'capturas', capture.file));
+const src = `/capturas/${capture.file}`;
+---
+
+<figure class:list={['capture', className]}>
+  {
+    exists ? (
+      <div class="capture__frame">
+        <img src={src} alt={capture.shows} loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <div class="capture__frame capture__frame--empty" role="img" aria-label={`Captura pendiente: ${capture.file}`}>
+        <span class="capture__file">{`capturas/${capture.file}`}</span>
+        <span class="capture__shows">{capture.shows}</span>
+      </div>
+    )
+  }
+  <figcaption title={plain(capture.caption)}><Rich text={capture.caption} /></figcaption>
+</figure>
+
+<style>
+  .capture {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7cqw;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .capture__frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .capture__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .capture__frame--empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.5cqw;
+    padding: 1.1cqw 1.2cqw;
+    background: transparent;
+    border: 1.5px dashed var(--color-line-strong);
+  }
+
+  .capture__file {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--color-sage-deep);
+  }
+
+  .capture__shows {
+    font-size: var(--text-label);
+    line-height: 1.35;
+    color: var(--color-muted);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+  }
+
+  figcaption {
+    font-size: var(--text-label);
+    line-height: 1.3;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

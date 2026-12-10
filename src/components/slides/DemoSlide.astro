@@ -1,0 +1,54 @@
+---
+import type { DemoSlide } from '../../data/slides';
+import Rich from '../Rich.astro';
+
+interface Props {
+  slide: DemoSlide;
+  level: 1 | 2;
+  id: string;
+}
+
+const { slide, level, id } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+const [num, ...rest] = slide.section.split(' — ');
+---
+
+<div class="slide">
+  <p class="eyebrow col-span-12"><b>{num}</b>{` — ${rest.join(' — ')}`}</p>
+
+  <div class="col-span-7 flex min-h-0 flex-col justify-end">
+    <Heading id={id} class="max-w-[9ch] text-display font-medium text-ink">{slide.title}</Heading>
+    <p class="mt-[2.4cqw] max-w-[34ch] text-body text-muted">{slide.lead}</p>
+    <ol class="mt-[2.4cqw] flex flex-wrap items-center gap-y-[0.5cqw] text-[length:var(--text-label)] text-muted">
+      {
+        slide.path.map((step, i) => (
+          <li class="flex items-center">
+            {i > 0 && (
+              <span class="px-[0.6cqw] text-line-strong" aria-hidden="true">
+                →
+              </span>
+            )}
+            <span class="mono text-ink">{step}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <ol class="col-span-4 col-start-9 self-end">
+    {
+      slide.steps.map((step) => (
+        <li class="grid grid-cols-[3cqw_1fr_auto] items-baseline gap-x-[0.8cqw] border-t border-line py-[0.7cqw] last:border-b">
+          <span class="num text-[length:var(--text-label)] font-semibold text-sage-deep">{step.id}</span>
+          <span class="flex flex-col gap-[0.2cqw]">
+            <span class="text-[length:var(--text-small)] leading-tight text-ink">{step.title}</span>
+            <span class="text-[length:var(--text-label)] leading-snug text-muted">
+              <Rich text={step.shows} />
+            </span>
+          </span>
+          <span class="num text-[length:var(--text-label)] text-muted">{`${step.who} · ${step.time}`}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>

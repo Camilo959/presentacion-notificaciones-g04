@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from 'astro';
+import DeckChrome from '../components/DeckChrome.astro';
+import SlideView from '../components/SlideView.astro';
+import { deck, pad, total, type Slide } from '../data/slides';
+import { slides } from '../data/slides';
+import Deck from '../layouts/Deck.astro';
+
+export const getStaticPaths = (() =>
+  slides.map((slide) => ({ params: { n: String(slide.n) }, props: { slide } }))) satisfies GetStaticPaths;
+
+interface Props {
+  slide: Slide;
+}
+
+const { slide } = Astro.props;
+const headingId = `s${slide.n}-titulo`;
+
+// Fundido con desplazamiento de 10 px; hacia atrás se invierte con html[data-dir='back'] (Deck.astro).
+const slideAnimation = {
+  forwards: {
+    old: { name: 'slide-out-forward', duration: '180ms', easing: 'cubic-bezier(.4,0,.2,1)', fillMode: 'both' },
+    new: { name: 'slide-in-forward', duration: '220ms', easing: 'cubic-bezier(.2,0,0,1)', fillMode: 'both' },
+  },
+  backwards: {
+    old: { name: 'slide-out-backward', duration: '180ms', easing: 'cubic-bezier(.4,0,.2,1)', fillMode: 'both' },
+    new: { name: 'slide-in-backward', duration: '220ms', easing: 'cubic-bezier(.2,0,0,1)', fillMode: 'both' },
+  },
+};
+---
+
+<Deck title={`${pad(slide.n)} · ${slide.title} — ${deck.title}`} mode="slide">
+  <main class="grid h-dvh w-screen place-items-center overflow-hidden bg-bg">
+    <div class="stage" data-deck data-current={slide.n} data-total={total}>
+      <section
+        class="absolute inset-0"
+        aria-labelledby={headingId}
+        transition:name="stage"
+        transition:animate={slideAnimation}
+      >
+        <SlideView slide={slide} level={1} id={headingId} />
+      </section>
+      <DeckChrome slide={slide} />
+    </div>
+  </main>
+</Deck>
