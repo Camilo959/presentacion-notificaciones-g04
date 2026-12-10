@@ -1,7 +1,6 @@
 ---
 import { statusTone, type ClosingSlide } from '../../data/slides';
 import Chip from '../Chip.astro';
-import Pipeline from '../diagrams/Pipeline.astro';
 import Rich from '../Rich.astro';
 import SlideHeader from '../SlideHeader.astro';
 
@@ -16,12 +15,10 @@ const Sub = level === 1 ? 'h2' : 'h3';
 ---
 
 <div class="slide" style="grid-template-rows: auto auto 1fr auto;">
-  <SlideHeader class="col-span-8" section={slide.section} title={slide.title} id={id} level={level} />
-  <p class="col-span-4 self-end text-right text-[length:var(--text-label)] text-muted">{slide.pipelineNote}</p>
+  <SlideHeader class="col-span-12" section={slide.section} title={slide.title} id={id} level={level} />
 
   <div class="col-span-12">
-    <Pipeline pipeline={slide.pipeline} />
-    <div class="flex flex-wrap items-baseline gap-x-[1.4cqw] gap-y-[0.4cqw] border-b border-line py-[0.9cqw]">
+    <div class="flex flex-wrap items-baseline gap-x-[1.4cqw] gap-y-[0.4cqw] border-y border-line py-[0.9cqw]">
       <span class="label flex w-[13cqw] shrink-0 flex-col gap-[0.3cqw] text-sage-deep"><span>{slide.infra.label}</span><span class="text-muted">{slide.infra.region}</span></span>
       <ul class="flex flex-1 flex-wrap items-baseline gap-y-[0.4cqw] text-[length:var(--text-label)] text-ink">
         {
@@ -42,19 +39,21 @@ const Sub = level === 1 ? 'h2' : 'h3';
     </div>
   </div>
 
-  <div class="col-span-12 grid min-h-0 grid-cols-3 gap-[2cqw]">
+  <div class="col-span-12 grid min-h-0 grid-cols-[1.4fr_0.95fr_1.15fr] gap-[2cqw]">
     {
       slide.status.map((group) => (
         <section>
           <div class="flex items-center justify-between gap-[1cqw]">
-            <Sub class="text-small font-semibold text-ink">{group.heading}</Sub>
+            <Sub class="text-small font-semibold whitespace-nowrap text-ink">{group.heading}</Sub>
             <Chip tone={group.chip in statusTone ? statusTone[group.chip as keyof typeof statusTone] : 'neutral'}>
               {group.chip}
             </Chip>
           </div>
           <ul class="mt-[0.8cqw]">
             {group.items.map((item) => (
-              <li class="border-t border-line py-[0.5cqw] text-[length:var(--text-small)] leading-snug text-muted">{item}</li>
+              <li class="border-t border-line py-[0.5cqw] text-[length:var(--text-small)] leading-snug text-muted">
+                <Rich text={item} />
+              </li>
             ))}
           </ul>
         </section>
@@ -62,5 +61,5 @@ const Sub = level === 1 ? 'h2' : 'h3';
     }
   </div>
 
-  <p class="col-span-10 text-lead font-medium text-ink">{slide.finalLine}</p>
+  <p class="col-span-10 text-title font-medium text-ink">{slide.finalLine}</p>
 </div>

@@ -1,8 +1,6 @@
 ---
-import type { ClosingSlide } from '../../data/slides';
-
 interface Props {
-  pipeline: ClosingSlide['pipeline'];
+  pipeline: { trigger: string; stages: string[] }[];
 }
 
 const { pipeline } = Astro.props;

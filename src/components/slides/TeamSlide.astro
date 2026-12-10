@@ -1,0 +1,47 @@
+---
+import type { TeamSlide } from '../../data/slides';
+import SlideHeader from '../SlideHeader.astro';
+
+interface Props {
+  slide: TeamSlide;
+  level: 1 | 2;
+  id: string;
+}
+
+const { slide, level, id } = Astro.props;
+---
+
+<div class="slide" style="grid-template-rows: auto 1fr;">
+  <SlideHeader class="col-span-8" section={slide.section} title={slide.title} id={id} level={level} />
+  <p class="col-span-4 self-end border-l border-sage-deep pl-[1.4cqw] text-small text-muted">{slide.aside}</p>
+
+  <div class="col-span-12 min-h-0 self-end">
+    <table class="table team">
+      <thead>
+        <tr>
+          {slide.headers.map((h) => <th scope="col">{h}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          slide.rows.map((row) => (
+            <tr>
+              <td class="num w-[4cqw] text-sage-deep">{row.n}</td>
+              <td class="text-ink">{row.responsibility}</td>
+              <td class="whitespace-nowrap font-semibold text-ink">{row.members}</td>
+              <td class="text-muted">{row.type}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .team th,
+  .team td {
+    padding-top: 0.55cqw;
+    padding-bottom: 0.55cqw;
+  }
+</style>

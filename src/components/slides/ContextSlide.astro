@@ -15,7 +15,18 @@ const { slide, level, id } = Astro.props;
 
 <div class="slide">
   <SlideHeader class="col-span-6" section={slide.section} title={slide.title} id={id} level={level}>
-    <p class="max-w-[46ch] text-small text-muted"><Rich text={slide.lead} /></p>
+    <ol class="flow mt-[0.4cqw]">
+      {
+        slide.flow.map((step, i) => (
+          <li class="flex flex-col gap-[0.25cqw] border-t border-sage-deep pt-[0.5cqw]">
+            <span class="label text-sage-deep">{`${i + 1} · ${step.heading}`}</span>
+            <span class="text-[length:var(--text-label)] leading-snug text-ink">
+              <Rich text={step.text} />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
   </SlideHeader>
 
   <dl class="col-span-6 self-end">
@@ -33,3 +44,14 @@ const { slide, level, id } = Astro.props;
     <ContextDiagram diagram={slide.diagram} uid={`ctx-${slide.n}-${level}`} title={slide.title} />
   </div>
 </div>
+
+<style>
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2cqw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

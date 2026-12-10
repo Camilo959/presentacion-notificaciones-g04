@@ -1,15 +1,16 @@
 ---
-import type { SecuritySlide } from '../../data/slides';
 import Rich from '../Rich.astro';
 
 interface Props {
-  chain: SecuritySlide['chain'];
+  chain: { title: string; detail?: string }[];
+  /** Versión angosta, para media diapositiva. */
+  compact?: boolean;
 }
 
-const { chain } = Astro.props;
+const { chain, compact = false } = Astro.props;
 ---
 
-<ol class="chain">
+<ol class:list={['chain', { 'chain--compact': compact }]}>
   {
     chain.map((step, i) => (
       <li class:list={['chain__step', { 'chain__step--first': i === 0, 'chain__step--last': i === chain.length - 1 }]}>
@@ -40,6 +41,19 @@ const { chain } = Astro.props;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .chain--compact {
+    grid-template-columns: auto 1fr 1.25fr 1.15fr;
+  }
+
+  .chain--compact .chain__arrow {
+    flex-basis: 2cqw;
+    margin: 0 0.3cqw;
+  }
+
+  .chain--compact .chain__node {
+    padding: 0.7cqw 0.9cqw;
   }
 
   .chain__step {

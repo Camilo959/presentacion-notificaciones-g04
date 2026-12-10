@@ -18,25 +18,26 @@ npm run preview   # sirve dist/ en local
 | Ruta | Qué es |
 | --- | --- |
 | `/` | Redirige a `/1` |
-| `/1` … `/10` | Una diapositiva por URL; cada presentador abre la suya y comparte pantalla |
-| `/leer` | Modo lectura: todas las diapositivas con sus notas del orador y las capturas de respaldo de la demo |
+| `/1` … `/12` | Una diapositiva por URL: título, contexto, equipo, una por integrante (4–9), demo, cierre y preguntas |
+| `/leer` | Modo lectura: todas las diapositivas con sus notas del orador y las capturas de respaldo (Grafana, Prometheus y demo) |
 
 Teclado: `→`, `Espacio` o `PageDown` avanzan; `←` o `PageUp` retroceden; `Inicio`/`Fin`; `F` pantalla completa. Clic en la mitad derecha avanza y en la izquierda retrocede.
 
 ## Contenido
 
-Todo el texto está en [`src/data/slides.ts`](src/data/slides.ts). Viene de `../notification-service/docs/presentacion-final/` y del código de `../notification-service` (producción = `cba45a7`).
+Todo el texto está en [`src/data/slides.ts`](src/data/slides.ts). Viene de `../notification-service/docs/presentacion-final/` y del código de `../notification-service` (producción = `cf6b786`).
 
 Capturas: se copian a `public/capturas/` con estos nombres. Mientras falten, se muestra un marco punteado con el nombre esperado. Después de agregarlas hay que volver a ejecutar el build.
 
 | Archivo | Dónde |
 | --- | --- |
-| `grafana-servicio.png` | Diapositiva 6 |
-| `grafana-notificaciones.png` | Diapositiva 6 |
-| `grafana-cola-outbox.png` | Diapositiva 6 |
-| `grafana-m2m.png` | Diapositiva 6 (requiere los paneles M2M desplegados en la EC2) |
-| `grafana-alertas.png` | Diapositiva 6 |
-| `prometheus-targets.png` | Diapositiva 6 |
+| `firebase-cristian.png` | Diapositiva 4 (Cristian) |
+| `aws-jhon.png` | Diapositiva 5 (Jhon) |
+| `github-camilo.png` | Diapositiva 6 (Camilo) |
+| `github-esteban.png` | Diapositiva 7 (Esteban) |
+| `monitoreo-andres.png` | Diapositiva 8 (Andres) |
+| `seguridad-kevin.png` | Diapositiva 9 (Kevin) |
+| `grafana-servicio.png`, `grafana-notificaciones.png`, `grafana-cola-outbox.png`, `grafana-m2m.png`, `grafana-alertas.png`, `prometheus-targets.png` | `/leer` (respaldo del monitoreo) |
 | `correo-incidente.png` | `/leer` (respaldo de la demo) |
 | `firestore-notifications.png` | `/leer` (respaldo de la demo) |
 

@@ -36,7 +36,7 @@ const [num, ...rest] = slide.section.split(' — ');
       {
         slide.team.map((member) => (
           <li class="flex flex-col gap-[0.4cqw]">
-            <span class="num text-small font-semibold text-ink">{member.name ?? member.id}</span>
+            <span class="num text-small font-semibold text-ink">{member.id}</span>
             <span class="text-[length:var(--text-label)] leading-snug text-muted">{member.part}</span>
           </li>
         ))

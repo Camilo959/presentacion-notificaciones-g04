@@ -3,12 +3,9 @@ import type { Slide } from '../data/slides';
 import ClosingSlide from './slides/ClosingSlide.astro';
 import ContextSlide from './slides/ContextSlide.astro';
 import DemoSlide from './slides/DemoSlide.astro';
-import FlowSlide from './slides/FlowSlide.astro';
-import GuaranteesSlide from './slides/GuaranteesSlide.astro';
-import MonitoringSlide from './slides/MonitoringSlide.astro';
-import ProblemSlide from './slides/ProblemSlide.astro';
+import MemberSlide from './slides/MemberSlide.astro';
 import QuestionsSlide from './slides/QuestionsSlide.astro';
-import SecuritySlide from './slides/SecuritySlide.astro';
+import TeamSlide from './slides/TeamSlide.astro';
 import TitleSlide from './slides/TitleSlide.astro';
 
 interface Props {
@@ -22,12 +19,9 @@ const { slide, level, id } = Astro.props;
 ---
 
 {slide.kind === 'title' && <TitleSlide slide={slide} level={level} id={id} />}
-{slide.kind === 'problem' && <ProblemSlide slide={slide} level={level} id={id} />}
-{slide.kind === 'flow' && <FlowSlide slide={slide} level={level} id={id} />}
 {slide.kind === 'context' && <ContextSlide slide={slide} level={level} id={id} />}
-{slide.kind === 'guarantees' && <GuaranteesSlide slide={slide} level={level} id={id} />}
-{slide.kind === 'monitoring' && <MonitoringSlide slide={slide} level={level} id={id} />}
-{slide.kind === 'security' && <SecuritySlide slide={slide} level={level} id={id} />}
+{slide.kind === 'team' && <TeamSlide slide={slide} level={level} id={id} />}
+{slide.kind === 'member' && <MemberSlide slide={slide} level={level} id={id} />}
 {slide.kind === 'demo' && <DemoSlide slide={slide} level={level} id={id} />}
 {slide.kind === 'closing' && <ClosingSlide slide={slide} level={level} id={id} />}
 {slide.kind === 'questions' && <QuestionsSlide slide={slide} level={level} id={id} showReadLink={level === 1} />}

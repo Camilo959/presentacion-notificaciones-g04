@@ -1,15 +1,22 @@
 /**
  * Contenido de la presentación. Fuente de verdad:
- *   ../notification-service/docs/presentacion-final/ (guiones) y el código de ../notification-service.
- * Producción = imagen `cba45a7` (main). Si un guion cambia, sincronizar aquí; no inventar.
+ *   ../notification-service/docs/presentacion-final/ (README, 01-guion-por-bloques, 02-demo-paso-a-paso,
+ *   06-prompt-diapositivas §Contenido y 07-responsabilidades) y el código de ../notification-service.
+ * Producción = `cf6b786` (main). Si un guion cambia, sincronizar aquí; no inventar.
+ *
+ * La presentación se organiza por integrante: contexto breve, un bloque por integrante, demo y cierre.
  *
  * Texto enriquecido: `código` entre comillas invertidas y **negrita** entre dobles asteriscos.
  * Regla de datos: infraestructura sí; secretos nunca (ni X-Gateway-Secret, tokens, contraseñas,
  * llaves, .env ni correos personales).
  */
 
+/** Tablero de Taiga del grupo. Si un integrante tiene un enlace filtrado propio, va en su campo `taiga`. */
+export const TAIGA_URL = 'https://tree.taiga.io/project/cris341-grupo_04_notificaciones/backlog';
+
 export type Tone = 'sage' | 'neutral' | 'alert';
 export type Status = 'Corregido' | 'Corregidos' | 'En producción' | 'Mitigado' | 'Pendiente';
+export type ContributionType = 'Código' | 'Documentación' | 'Configuración';
 
 export const statusTone: Record<Status, Tone> = {
   Corregido: 'sage',
@@ -39,7 +46,7 @@ interface SlideBase {
   n: number;
   /** Bloque del guion, p. ej. "Bloque 2". */
   block: string;
-  /** Etiqueta de sección: "02 — Arquitectura". */
+  /** Etiqueta de sección: "02 — Jhon". */
   section: string;
   presenter: string;
   /** Tiempo del bloque del guion. */
@@ -47,27 +54,17 @@ interface SlideBase {
   title: string;
   /** Notas del orador: el guion del bloque, resumido. */
   notes: string[];
+  /** Capturas de respaldo: solo se muestran en /leer. */
+  backup?: Capture[];
 }
 
 export interface TitleSlide extends SlideBase {
   kind: 'title';
-  teamLabel: string;
   product: string;
   subtitle: string;
-  team: { id: string; name?: string; part: string }[];
+  teamLabel: string;
+  team: { id: string; part: string }[];
   facts: Fact[];
-}
-
-export interface ProblemSlide extends SlideBase {
-  kind: 'problem';
-  statement: string;
-  events: { group: string; producer: string; name: string; type: string }[];
-}
-
-export interface FlowSlide extends SlideBase {
-  kind: 'flow';
-  columns: { heading: string; items: string[] }[];
-  example: { label: string; text: string };
 }
 
 export interface ContextNode {
@@ -77,48 +74,68 @@ export interface ContextNode {
 
 export interface ContextSlide extends SlideBase {
   kind: 'context';
-  lead: string;
+  flow: { heading: string; text: string }[];
   facts: Fact[];
   diagram: {
-    producers: (ContextNode & { pending?: boolean })[];
+    producers: ContextNode[];
     sns: ContextNode;
     queue: ContextNode;
     service: ContextNode & { sub2: string };
     outputs: { gmail: ContextNode; topic: ContextNode; dlq: ContextNode; firestore: ContextNode };
     m2m: { edge: string; gateway: ContextNode; targets: ContextNode };
     inbound: { frontend: ContextNode; gateway: ContextNode; nginx: ContextNode; edge: string };
-    legend: { pending: string };
+    /** Notas cortas bajo los productores. */
+    notes: string[];
   };
 }
 
-export interface GuaranteesSlide extends SlideBase {
-  kind: 'guarantees';
-  lead: string;
-  items: { n: string; title: string; how: string; names: string[] }[];
-  aside: { label: string; text: string };
+export interface TeamSlide extends SlideBase {
+  kind: 'team';
+  headers: [string, string, string, string];
+  rows: { n: number; responsibility: string; members: string; type: string }[];
+  aside: string;
 }
 
-export interface MonitoringSlide extends SlideBase {
-  kind: 'monitoring';
-  rowsLabel: string;
-  alertsLabel: string;
-  stack: string;
-  access: string;
-  rows: { name: string; shows: string }[];
-  alerts: { name: string; firing?: boolean }[];
-  firingNote: string;
-  captures: Capture[];
-}
+/** Detalle técnico opcional bajo la captura de un integrante. */
+export type MemberDetail =
+  | {
+      kind: 'guarantees';
+      label: string;
+      items: { n: string; title: string; name: string; alert?: boolean }[];
+      pipeline: { trigger: string; stages: string[] }[];
+    }
+  | {
+      kind: 'envelopes';
+      label: string;
+      headers: [string, string];
+      pairs: [string, string][];
+    }
+  | {
+      kind: 'monitoring';
+      rowsLabel: string;
+      rows: string[];
+      alertsLabel: string;
+      alerts: { name: string; firing?: boolean }[];
+    }
+  | {
+      kind: 'security';
+      headers: [string, string, string];
+      findings: { id: string; what: string; status: Status; resolution: string }[];
+      chain: { title: string; detail?: string }[];
+    };
 
-export interface SecuritySlide extends SlideBase {
-  kind: 'security';
-  lead: string;
-  headers: [string, string, string];
-  residualLabel: string;
-  tools: { name: string; kind: string; runs: string; result: string; detail: string }[];
-  findings: { id: string; what: string; status: Status; resolution: string }[];
-  residual: string;
-  chain: { title: string; detail?: string }[];
+export interface MemberSlide extends SlideBase {
+  kind: 'member';
+  name: string;
+  role: string;
+  meToco: string;
+  aportes: { text: string; type: ContributionType }[];
+  dato: { value: string; label: string };
+  evidencia: string[];
+  /** Enlace a Taiga del integrante; si falta, se usa TAIGA_URL. */
+  taiga?: string;
+  captura: Capture;
+  detail?: MemberDetail;
 }
 
 export interface DemoSlide extends SlideBase {
@@ -126,13 +143,10 @@ export interface DemoSlide extends SlideBase {
   lead: string;
   path: string[];
   steps: { id: string; who: string; time: string; title: string; shows: string }[];
-  backup: Capture[];
 }
 
 export interface ClosingSlide extends SlideBase {
   kind: 'closing';
-  pipeline: { trigger: string; stages: string[] }[];
-  pipelineNote: string;
   infra: { label: string; region: string; items: string[] };
   status: { heading: string; chip: Status | 'Depende de otros'; items: string[] }[];
   finalLine: string;
@@ -146,12 +160,9 @@ export interface QuestionsSlide extends SlideBase {
 
 export type Slide =
   | TitleSlide
-  | ProblemSlide
-  | FlowSlide
   | ContextSlide
-  | GuaranteesSlide
-  | MonitoringSlide
-  | SecuritySlide
+  | TeamSlide
+  | MemberSlide
   | DemoSlide
   | ClosingSlide
   | QuestionsSlide;
@@ -167,15 +178,55 @@ export const deck = {
     next: 'Diapositiva siguiente',
     progress: 'Progreso de la presentación',
     notes: 'Notas del orador',
+    backup: 'Capturas de respaldo',
     readIntro:
-      'Todas las diapositivas en orden, cada una con sus notas del orador (el guion del bloque, resumido). Las capturas de respaldo de la demo solo aparecen aquí.',
+      'Todas las diapositivas en orden, cada una con sus notas del orador (el guion del bloque, resumido). Las capturas de respaldo solo aparecen aquí.',
     present: 'Presentar desde aquí',
+    backToDeck: 'Volver a la presentación',
     zoom: 'Ampliar captura',
     close: 'Cerrar',
-    backToDeck: 'Volver a la presentación',
-    keys: '→ / Espacio avanza · ← retrocede · F pantalla completa',
+    meToco: 'Qué me tocó',
+    hice: 'Qué hice',
+    evidencia: 'Evidencia',
+    taiga: 'Ver en Taiga ↗',
+    newTab: '(se abre en una pestaña nueva)',
   },
 };
+
+/** Grafana y Prometheus: respaldo del bloque de Andres en /leer. */
+const monitoringBackup: Capture[] = [
+  {
+    file: 'grafana-servicio.png',
+    caption: 'Grafana · Servicio',
+    shows: 'Fila Servicio: estado, memoria, ratio 5xx y latencia p50/p95.',
+  },
+  {
+    file: 'grafana-notificaciones.png',
+    caption: 'Grafana · Notificaciones, con `DUPLICATE`',
+    shows: 'Fila Notificaciones: creadas por tipo y severidad, envíos de correo y eventos por resultado, con el pico del ensayo.',
+  },
+  {
+    file: 'grafana-cola-outbox.png',
+    caption: 'Grafana · Cola y Outbox: DLQ en 1',
+    shows: 'Fila Cola y Outbox: profundidad de cola y DLQ (DLQ en 1) y Outbox.',
+  },
+  {
+    file: 'grafana-m2m.png',
+    caption: 'Grafana · Enriquecimiento (M2M)',
+    shows: 'Fila Enriquecimiento (M2M): consultas a G7/G2/G9, caché, origen del correo y breakers de referencia cerrados.',
+  },
+  {
+    file: 'grafana-alertas.png',
+    caption: 'Grafana · Alert rules: DLQ en Firing',
+    shows: 'Alerting → Alert rules: las 10 reglas, con «DLQ con mensajes» en Firing.',
+  },
+  {
+    file: 'prometheus-targets.png',
+    caption: 'Prometheus · Target health: todo en UP',
+    dark: true,
+    shows: 'Prometheus → Status → Target health: notification-service, node y prometheus en UP.',
+  },
+];
 
 export const slides: Slide[] = [
   {
@@ -183,106 +234,42 @@ export const slides: Slide[] = [
     kind: 'title',
     block: 'Bloque 0',
     section: '00 — Apertura',
-    presenter: 'P1',
-    time: '0:45',
+    presenter: 'Cristian',
+    time: '1:30',
     title: 'Microservicio de Notificaciones',
     product: 'FleetOps',
     subtitle: 'Grupo G04 · Desarrollo de Software 3 · Presentación final',
     teamLabel: 'Equipo',
     team: [
-      { id: 'P1', part: 'Apertura y qué hace' },
-      { id: 'P2', part: 'Arquitectura' },
-      { id: 'P3', part: 'Demo D1–D3' },
-      { id: 'P4', part: 'Demo D4–D6' },
-      { id: 'P5', part: 'Monitoreo' },
-      { id: 'P6', part: 'Seguridad y cierre' },
+      { id: 'Cristian', part: 'Documentación y base de datos' },
+      { id: 'Jhon', part: 'Infraestructura AWS' },
+      { id: 'Camilo', part: 'Arquetipo y demo' },
+      { id: 'Esteban', part: 'CloudEvents' },
+      { id: 'Andres', part: 'Monitoreo' },
+      { id: 'Kevin', part: 'Seguridad y CloudWatch' },
     ],
     facts: [
       { label: 'Duración', value: '15 min' },
       { label: 'Demo', value: 'En producción, AWS' },
     ],
     notes: [
-      'Somos el grupo 04 de FleetOps. En una flota pasan cosas que alguien tiene que saber ya: un incidente grave en ruta, una licencia que vence, un mantenimiento atrasado, un consumo de combustible raro.',
-      'En 15 minutos: qué hace, con quién se conecta y, sobre todo, verlo funcionando en producción, en AWS, con correos reales. Al final, monitoreo y seguridad.',
+      'Somos el grupo 04 de FleetOps. En una flota pasan cosas que alguien tiene que saber ya: un incidente grave, una licencia que vence, un mantenimiento atrasado, un consumo raro de combustible.',
+      'Esos eventos nacen en otros microservicios; el nuestro los convierte en alertas y correos para la persona correcta, sin perder ninguno y sin duplicarlos.',
     ],
   },
   {
     n: 2,
-    kind: 'problem',
-    block: 'Bloque 0',
-    section: '00 — El problema',
-    presenter: 'P1',
-    time: '0:45',
-    title: 'En una flota pasan cosas que alguien tiene que saber ya.',
-    statement:
-      'Esos eventos nacen en otros microservicios. El nuestro los convierte en **alertas y correos para la persona correcta**, sin perder ninguno y sin duplicarlos.',
-    events: [
-      { group: 'G5', producer: 'Incidentes', name: 'Incidente grave en ruta', type: 'severe_incident_reported_event' },
-      { group: 'G2', producer: 'Asignaciones', name: 'Asignación interrumpida', type: 'interrupted_assignment_event' },
-      { group: 'G1', producer: 'Documentación', name: 'Documento por vencer o vencido', type: 'document_expiring_soon_event' },
-      { group: 'G3', producer: 'Mantenimiento', name: 'Mantenimiento preventivo', type: 'preventive_maintenance_required_event' },
-      { group: 'G8', producer: 'Combustible', name: 'Anomalía de combustible', type: 'fuel_anomaly_detected_event' },
-    ],
-    notes: [
-      'Esos eventos nacen en otros microservicios. El nuestro los convierte en alertas y correos para la persona correcta, sin perder ninguno y sin duplicarlos.',
-      'Transición: "Primero, qué hace exactamente."',
-    ],
-  },
-  {
-    n: 3,
-    kind: 'flow',
-    block: 'Bloque 1',
-    section: '01 — Qué hace',
-    presenter: 'P1',
-    time: '1:15',
-    title: 'Escucha, decide y entrega.',
-    columns: [
-      {
-        heading: 'Entra',
-        items: [
-          'Eventos de dominio por SQS: G5, G2, G1, G3 y G8',
-          'Eventos de Conductores (G9) para mantener su directorio',
-          'Notificaciones manuales por API REST',
-        ],
-      },
-      {
-        heading: 'Decide',
-        items: [
-          'Severidad `INFO`, `WARNING` o `CRITICAL` y a quién avisar: Administrador, Técnico, Gerencia, Conductor, Empleado',
-          'Correo del destinatario desde un directorio en Firestore',
-          'Placa y correo del conductor, consultados a G7, G2 y G9 con token M2M',
-        ],
-      },
-      {
-        heading: 'Sale',
-        items: [
-          'Correo por Gmail',
-          'Eventos propios a SNS: creada, enviada, fallida, reconocida',
-          'Consulta, filtros y reconocimiento de alertas por API',
-        ],
-      },
-    ],
-    example: {
-      label: 'Ejemplo',
-      text: 'Un incidente grave avisa al Administrador y al Técnico como `CRITICAL`, y queda `PENDING` hasta que alguien lo reconozca.',
-    },
-    notes: [
-      'Uno, escucha: los eventos de cinco grupos llegan por una cola SQS. También acepta notificaciones manuales por API.',
-      'Dos, decide: cada evento se vuelve una alerta con severidad; el servicio resuelve a quién avisar y su correo, desde un directorio en Firestore que se cambia sin reiniciar nada. Si el evento no trae la placa o el correo del conductor, los consulta a Vehículos, Asignaciones y Conductores.',
-      'Tres, entrega y cuenta: envía el correo, publica sus propios eventos para que otros grupos, como Reportes, se enteren, y deja consultar y reconocer las alertas.',
-      'Ejemplo: un incidente grave avisa al administrador y al técnico como crítico, y queda pendiente hasta que alguien lo reconozca.',
-      'Transición: "¿Cómo está construido y con quién habla? [P2]."',
-    ],
-  },
-  {
-    n: 4,
     kind: 'context',
-    block: 'Bloque 2',
-    section: '02 — Arquitectura',
-    presenter: 'P2',
-    time: '2:00',
-    title: 'Con quién habla',
-    lead: 'Node.js con arquitectura hexagonal: el dominio no conoce AWS ni Firestore; todo lo externo es un adaptador.',
+    block: 'Bloque 0',
+    section: '00 — Contexto',
+    presenter: 'Cristian',
+    time: '1:30',
+    title: 'Qué hace y con quién habla',
+    flow: [
+      { heading: 'Entra', text: 'Eventos de 6 grupos por SQS' },
+      { heading: 'Decide', text: 'Severidad y a quién avisar; placa y conductor por M2M' },
+      { heading: 'Sale', text: 'Correo por Gmail, eventos a SNS y API de alertas' },
+    ],
     facts: [
       { label: 'EC2', value: '3.136.91.254 · us-east-2' },
       { label: 'Origen HTTPS', value: 'fleetops-notifications.duckdns.org' },
@@ -294,9 +281,9 @@ export const slides: Slide[] = [
         { title: 'G5', sub: 'Incidentes' },
         { title: 'G2', sub: 'Asignaciones' },
         { title: 'G1', sub: 'Documentación' },
+        { title: 'G3', sub: 'Mantenimiento' },
+        { title: 'G8', sub: 'Combustible' },
         { title: 'G9', sub: 'Conductores' },
-        { title: 'G3', sub: 'Mantenimiento', pending: true },
-        { title: 'G8', sub: 'Combustible', pending: true },
       ],
       sns: { title: 'SNS', sub: 'topics de cada grupo' },
       queue: { title: 'notifications_queue', sub: 'SQS estándar' },
@@ -310,7 +297,7 @@ export const slides: Slide[] = [
       m2m: {
         edge: 'GET + token M2M (Cognito)',
         gateway: { title: 'API Gateway', sub: 'solo lectura · caché' },
-        targets: { title: 'G7 · G2 · G9', sub: 'placa · vehículo · correo' },
+        targets: { title: 'G7 · G2 · G9', sub: 'placa · vehículo · conductor' },
       },
       inbound: {
         frontend: { title: 'Frontend' },
@@ -318,198 +305,297 @@ export const slides: Slide[] = [
         nginx: { title: 'Nginx TLS' },
         edge: 'API REST',
       },
-      legend: { pending: 'estado del día por confirmar' },
+      notes: [
+        'Entrada: nuestro sobre de eventos y CloudEvents 1.0 (lo usa Mantenimiento, G3)',
+        'Con los eventos de G9 guardamos el nombre del conductor: el aviso no muestra un UUID',
+      ],
     },
     notes: [
-      'Recibimos por una cola SQS estándar suscrita a los topics SNS de Incidentes, Asignaciones, Documentación y Conductores. Mantenimiento y Combustible: decir el estado real del día (la política de la cola los admite; faltan las pruebas E2E por productor).',
-      'También consultamos: con un token máquina a máquina de Cognito le pedimos a Vehículos la placa, a Asignaciones el vehículo nuevo y a Conductores el correo. Solo lectura, con caché, y si no responden la notificación sale igual, con el identificador.',
-      'Hacia afuera: correo por Gmail, nuestros eventos en nuestro topic SNS, y una API REST a la que solo se entra por el API Gateway con Cognito.',
-      'Por dentro es Node.js con arquitectura hexagonal: el dominio no conoce AWS ni Firestore; todo lo externo es un adaptador.',
+      'Recibimos de seis grupos por una cola SQS. Decidimos la severidad y a quién avisar. Enviamos el correo, publicamos nuestros propios eventos y dejamos consultar y reconocer las alertas por una API protegida. Todo corre en AWS.',
+      'Primero les contamos qué hizo cada uno de nosotros y al final lo verán funcionando en producción, con correos reales.',
+    ],
+  },
+  {
+    n: 3,
+    kind: 'team',
+    block: 'Bloque 0',
+    section: '00 — Equipo',
+    presenter: 'Cristian',
+    time: '1:30',
+    title: '6 integrantes · 9 responsabilidades',
+    headers: ['#', 'Responsabilidad', 'Integrante', 'Tipo de aporte'],
+    rows: [
+      { n: 1, responsibility: 'Arquetipo del microservicio', members: 'Camilo', type: 'Código, CI/CD, documentación técnica' },
+      { n: 2, responsibility: 'Documentación', members: 'Cristian', type: 'Documentación' },
+      { n: 3, responsibility: 'Base de datos', members: 'Cristian', type: 'Configuración (Firebase/Firestore)' },
+      { n: 4, responsibility: 'Configuración de AWS', members: 'Jhon', type: 'Configuración (SQS, SNS, IAM, EC2)' },
+      { n: 5, responsibility: 'CloudEvents + evento de mantenimiento preventivo', members: 'Esteban', type: 'Código' },
+      { n: 6, responsibility: 'Stack de monitoreo', members: 'Kevin y Andres', type: 'Código y configuración' },
+      { n: 7, responsibility: 'Correcciones de seguridad Strix/ZAP', members: 'Kevin y Andres', type: 'Código y configuración (Nginx)' },
+      { n: 8, responsibility: 'Edad del mensaje más antiguo desde CloudWatch', members: 'Kevin y Andres', type: 'Código y configuración (IAM)' },
+      { n: 9, responsibility: 'Validación y evidencias del monitoreo', members: 'Andres y Kevin', type: 'Pruebas, verificación y evidencias' },
+    ],
+    aside: 'No todo el aporte se ve en el código: parte fue documentación y configuración, y se evidencia en Taiga, las consolas y los documentos.',
+    notes: [
+      'Seis integrantes y nueve responsabilidades; cuatro de ellas las compartieron Kevin y Andres.',
+      'No todo el aporte se ve en el código: parte del trabajo fue documentación, definición y configuración de herramientas, y se evidencia con Taiga, las consolas y los documentos.',
+      'Transición: "Empiezo por mi parte."',
+    ],
+  },
+  {
+    n: 4,
+    kind: 'member',
+    block: 'Bloque 1',
+    section: '01 — Cristian',
+    presenter: 'Cristian',
+    time: '1:00',
+    title: 'Cristian',
+    name: 'Cristian',
+    role: 'Documentación y base de datos',
+    meToco: 'La documentación y la base de datos.',
+    aportes: [
+      { text: 'Documentación del servicio: el DAS, la arquitectura y los entregables', type: 'Documentación' },
+      { text: 'Firestore: reglas de seguridad e índices', type: 'Configuración' },
+      { text: 'La planeación del modelo de datos que los sustenta', type: 'Documentación' },
+    ],
+    dato: { value: '9 índices', label: 'compuestos en Firestore, sobre alertas, notificaciones, outbox, directorio y catálogos' },
+    evidencia: ['PR #34 (`a50b6bf`)', 'DAS V1.6', '`firestore.rules` y `firestore.indexes.json`', 'Firebase · `fleetops-notificaciones`'],
+    captura: {
+      file: 'firebase-cristian.png',
+      caption: 'Firestore: colecciones e índices',
+      shows: 'Consola de Firebase del proyecto fleetops-notificaciones: colecciones o índices (o el DAS).',
+    },
+    notes: [
+      'Me tocó la documentación y la base de datos.',
+      'Hice la documentación del servicio: el DAS, la arquitectura y los entregables. En Firestore, las reglas de seguridad y los índices; para definirlos primero había que tener claro cómo se iban a guardar y consultar los datos, así que esa parte del modelo también pasó por aquí.',
+      'Evidencia: Taiga, el DAS y Firestore.',
+      'Un dato: Firestore guarda alertas, notificaciones, eventos procesados, outbox, directorio de destinatarios y los catálogos de vehículos y conductores, con 9 índices compuestos.',
+      'Transición: "La infraestructura en AWS la configuró Jhon."',
     ],
   },
   {
     n: 5,
-    kind: 'guarantees',
+    kind: 'member',
     block: 'Bloque 2',
-    section: '02 — Arquitectura',
-    presenter: 'P2',
-    time: '2:00',
-    title: 'Tres garantías',
-    lead: 'Las tres se ven en vivo en la demo.',
-    items: [
-      {
-        n: '01',
-        title: 'Sin duplicados',
-        how: 'SQS estándar puede entregar dos veces. Guardamos cada `event_id` procesado y el segundo se descarta.',
-        names: ['processed_events/{event_id}', 'result=duplicate'],
-      },
-      {
-        n: '02',
-        title: 'Sin perder eventos propios',
-        how: 'Patrón **Outbox**: la alerta, sus notificaciones y el evento a publicar se guardan en la misma transacción; otro proceso los publica después.',
-        names: ['outbox_events', 'PENDING → PUBLISHED'],
-      },
-      {
-        n: '03',
-        title: 'Fallos controlados',
-        how: 'Un mensaje mal formado va a la DLQ. Un correo que falla se reintenta con espera creciente y un Circuit Breaker deja de insistir si Gmail está caído.',
-        names: ['notifications_dlq', 'reintentos 30 s · 2 min · 10 min', 'Circuit Breaker: abre tras 5 fallos'],
-      },
+    section: '02 — Jhon',
+    presenter: 'Jhon',
+    time: '1:10',
+    title: 'Jhon',
+    name: 'Jhon',
+    role: 'Infraestructura AWS',
+    meToco: 'Todo lo de AWS.',
+    aportes: [
+      { text: 'SQS `notifications_queue` y `notifications_dlq` (estándar, us-east-2)', type: 'Configuración' },
+      { text: 'SNS `fleetops_notification_events` y la política de la cola con los seis productores', type: 'Configuración' },
+      { text: 'El rol IAM y la EC2 donde corre el servicio', type: 'Configuración' },
     ],
-    aside: {
-      label: 'Si G7, G2 o G9 no responden',
-      text: 'La notificación se crea igual, con el identificador en el texto. El evento no va a la DLQ.',
+    dato: { value: '6 cuentas', label: 'de AWS distintas envían a la cola; la EC2 no usa llaves, tiene un rol con lo justo' },
+    evidencia: ['Consola de AWS: SQS, SNS, suscripciones, IAM', '`deploy/aws/`', '`conexiones-productores.md`'],
+    captura: {
+      file: 'aws-jhon.png',
+      caption: 'AWS: SQS y SNS con las suscripciones',
+      shows: 'Consola de AWS: la cola y la DLQ, el topic SNS y las suscripciones de los productores.',
     },
     notes: [
-      'Sin duplicados: SQS estándar puede entregar dos veces; guardamos cada event_id procesado y el segundo se descarta.',
-      'Sin perder eventos propios: patrón Outbox. La alerta, las notificaciones y el evento a publicar se guardan en la misma transacción; otro proceso los publica después.',
-      'Fallos controlados: un mensaje mal formado va a la DLQ; un correo que falla se reintenta con espera creciente y un Circuit Breaker deja de insistir si Gmail está caído.',
-      'Transición: "Antes de verlo funcionar, cómo lo vigilamos. [P5]."',
+      'Me tocó todo lo de AWS.',
+      'Hice la cola SQS notifications_queue y su DLQ, nuestro topic SNS fleetops_notification_events, la política de la cola que admite a los seis productores, el rol IAM y la EC2 donde corre el servicio.',
+      'Evidencia: Taiga y la consola (captura, no en vivo).',
+      'Un dato: la cola recibe de seis cuentas de AWS distintas, y la EC2 no usa llaves: tiene un rol con solo los permisos que necesita.',
+      'Transición: "Sobre esa infraestructura corre el arquetipo, que es lo de Camilo."',
     ],
   },
   {
     n: 6,
-    kind: 'monitoring',
+    kind: 'member',
     block: 'Bloque 3',
-    section: '03 — Observabilidad',
-    presenter: 'P5',
-    time: '1:30',
-    title: 'Monitoreo',
-    rowsLabel: 'Dashboard · 6 filas',
-    alertsLabel: '10 alertas',
-    stack: 'Prometheus, Grafana y node_exporter en la misma EC2. Prometheus lee `/metrics` cada 15 s.',
-    access: 'Nada expuesto a internet: se entra por túnel SSH.',
-    rows: [
-      { name: 'Servicio', shows: 'estado, memoria, 5xx, latencia' },
-      { name: 'Notificaciones', shows: 'creadas, correos, eventos' },
-      { name: 'Cola y Outbox', shows: 'cola, DLQ y outbox' },
-      { name: 'Circuit Breaker', shows: 'breaker del correo' },
-      { name: 'Enriquecimiento (M2M)', shows: 'consultas, caché, correo' },
-      { name: 'Host (EC2)', shows: 'CPU, memoria y disco' },
+    section: '03 — Camilo',
+    presenter: 'Camilo',
+    time: '1:20',
+    title: 'Camilo',
+    name: 'Camilo',
+    role: 'Arquetipo del microservicio',
+    meToco: 'El arquetipo: el microservicio en sí.',
+    aportes: [
+      { text: 'Node.js hexagonal: consumidor de la cola, despacho de correo y API', type: 'Código' },
+      { text: 'CI/CD a la EC2 con rollback; migración a SQS estándar', type: 'Código' },
+      { text: 'Enriquecimiento M2M: placa (G7), correo y nombre (G9)', type: 'Código' },
     ],
-    alerts: [
-      { name: 'Servicio caído' },
-      { name: 'Errores 5xx altos' },
-      { name: 'Latencia p95 alta' },
-      { name: 'DLQ con mensajes', firing: true },
-      { name: 'Outbox pendiente alto' },
-      { name: 'Circuit Breaker de correo abierto' },
-      { name: 'Circuit Breaker de referencia abierto' },
-      { name: 'Fallbacks de enriquecimiento altos' },
-      { name: 'Cola acumulada' },
-      { name: 'Disco bajo en la EC2' },
-    ],
-    firingNote: 'Disparada por el mensaje malo del ensayo',
-    captures: [
-      {
-        file: 'grafana-servicio.png',
-        caption: 'Servicio',
-        shows: 'Fila Servicio: estado, memoria, ratio 5xx y latencia p50/p95.',
-      },
-      {
-        file: 'grafana-notificaciones.png',
-        caption: 'Notificaciones, con `DUPLICATE`',
-        shows: 'Fila Notificaciones: creadas por tipo y severidad, envíos de correo y eventos por resultado, con el pico del ensayo.',
-      },
-      {
-        file: 'grafana-cola-outbox.png',
-        caption: 'Cola y Outbox: DLQ en 1',
-        shows: 'Fila Cola y Outbox: profundidad de cola y DLQ (DLQ en 1) y Outbox.',
-      },
-      {
-        file: 'grafana-m2m.png',
-        caption: 'Enriquecimiento (M2M)',
-        shows: 'Fila Enriquecimiento (M2M): consultas a G7/G2/G9, caché, origen del correo y breakers de referencia cerrados.',
-      },
-      {
-        file: 'grafana-alertas.png',
-        caption: 'Alert rules: DLQ en Firing',
-        shows: 'Alerting → Alert rules: las 10 reglas, con «DLQ con mensajes» en Firing.',
-      },
-      {
-        file: 'prometheus-targets.png',
-        caption: 'Targets en UP',
-        dark: true,
-        shows: 'Prometheus → Status → Targets: notification-service, node y prometheus en UP.',
-      },
-    ],
+    dato: { value: '53 commits', label: 'y más de 20 PR; cada PR pasa lint, pruebas (90 % objetivo) y SonarCloud' },
+    evidencia: ['PR #4, #18, #31, #36, #37', 'CD verde de `cf6b786`', 'ADR-001 y ADR-002'],
+    captura: {
+      file: 'github-camilo.png',
+      caption: 'GitHub: PR y Actions en verde',
+      shows: 'Lista de PR en GitHub o GitHub Actions con el CD en verde.',
+    },
+    detail: {
+      kind: 'guarantees',
+      label: 'Tres garantías',
+      items: [
+        { n: '01', title: 'Sin duplicados', name: 'processed_events' },
+        { n: '02', title: 'Sin perder eventos', name: 'Outbox' },
+        { n: '03', title: 'Fallos controlados', name: 'DLQ + Circuit Breaker', alert: true },
+      ],
+      pipeline: [
+        { trigger: 'PR → develop', stages: ['lint', 'OpenAPI', 'pruebas', 'integración SQS/SNS', 'SonarCloud'] },
+        { trigger: 'push → main', stages: ['imagen Docker', 'EC2 por SSH', 'smoke', 'rollback'] },
+      ],
+    },
     notes: [
-      'En la misma EC2 corren Prometheus, Grafana y node_exporter. Prometheus lee las métricas del servicio cada pocos segundos (15 s). Nada de esto está expuesto a internet: entramos por un túnel SSH.',
-      'El dashboard tiene seis filas: servicio (si está arriba, memoria, errores, latencia); notificaciones (el pico del ensayo: eventos, correos enviados y el duplicado descartado); cola y outbox; Circuit Breaker del correo; enriquecimiento M2M (cuántas consultas hicimos a Vehículos, Asignaciones y Conductores, cuántas resolvió la caché y de dónde salió el correo del conductor); y el host: CPU, memoria y disco.',
-      'Hay 10 alertas: servicio caído, 5xx altos, latencia alta, DLQ con mensajes, outbox acumulado, Circuit Breaker de correo abierto, Circuit Breaker de referencia abierto, fallbacks de enriquecimiento altos, cola acumulada y disco bajo. La de la DLQ está disparada por un mensaje malo; en la demo verán de dónde sale.',
-      'Requisito: los paneles y alertas M2M (PR #37) deben estar en main y en el stack de monitoreo de la EC2 antes de sacar las capturas. Si no llegan, se quita la captura M2M y se vuelve a 5 filas y 8 alertas.',
-      'Transición: "Si está vigilado, ¿está protegido? [P6]."',
+      'Me tocó el arquetipo: el microservicio en sí.',
+      'Hice el servicio en Node.js con arquitectura hexagonal: el dominio no conoce AWS ni Firestore. El consumidor de la cola, el despacho de correo, la API y el CI/CD que despliega en la EC2 y hace rollback solo si falla. También la migración a SQS estándar y el enriquecimiento M2M: a Vehículos la placa y a Conductores el correo y el nombre.',
+      'Tres garantías: sin duplicados (guardamos cada event_id procesado), sin perder eventos (patrón Outbox) y fallos controlados (DLQ, reintentos y Circuit Breaker). Las van a ver en la demo.',
+      'Evidencia: Taiga, los PR y Actions.',
+      'Un dato: 53 commits y más de 20 PR; cada PR pasa lint, pruebas con 90 % de cobertura objetivo y SonarCloud.',
+      'Transición: "Mantenimiento publica en otro formato; eso lo resolvió Esteban."',
     ],
   },
   {
     n: 7,
-    kind: 'security',
+    kind: 'member',
     block: 'Bloque 4',
-    section: '04 — Seguridad',
-    presenter: 'P6',
-    time: '1:30',
-    title: 'Seguridad: ZAP y Strix',
-    lead: 'ZAP revisa respuestas HTTP. Strix, un agente de IA, razona sobre la lógica.',
-    headers: ['Hallazgo', 'Estado', 'Cómo quedó'],
-    residualLabel: 'Riesgo residual',
-    tools: [
-      {
-        name: 'OWASP ZAP',
-        kind: 'Escaneo HTTP',
-        runs: '4 corridas: local, API, EC2',
-        result: '0 fallas',
-        detail: '3 avisos informativos, falsos positivos',
-      },
-      {
-        name: 'Strix',
-        kind: 'Agente de IA de pentesting',
-        runs: '~US$0.49 + 0.18',
-        result: '2 hallazgos reales',
-        detail: '+ 8 ítems de seguimiento',
-      },
+    section: '04 — Esteban',
+    presenter: 'Esteban',
+    time: '1:00',
+    title: 'Esteban',
+    name: 'Esteban',
+    role: 'CloudEvents y mantenimiento preventivo',
+    meToco: 'Que el servicio entendiera los eventos de Mantenimiento.',
+    aportes: [
+      { text: 'La entrada acepta CloudEvents 1.0 además de nuestro sobre', type: 'Código' },
+      { text: 'Handler y plantilla del mantenimiento preventivo de G3, con pruebas', type: 'Código' },
     ],
-    findings: [
-      {
-        id: 'STRIX-02',
-        what: 'Quien llamaba podía elegir a qué correo enviar (CWE‑862)',
-        status: 'Corregido',
-        resolution: 'El correo sale siempre del directorio; el intento responde `400`',
-      },
-      {
-        id: 'STRIX-01',
-        what: 'Sin autorización por objeto (CWE‑306)',
-        status: 'Mitigado',
-        resolution: 'Solo se llega por API Gateway + Nginx con header secreto; puerto 3000 cerrado',
-      },
-      {
-        id: 'F8-01 a F8-03',
-        what: 'Nginx: variantes de `/metrics`, versión visible, falta HSTS',
-        status: 'Corregidos',
-        resolution: 'Verificados desde fuera: 0 fallas',
-      },
-    ],
-    residual: 'STRIX-01 queda como riesgo residual aceptado y documentado.',
-    chain: [
-      { title: 'Internet' },
-      { title: 'API Gateway', detail: 'Cognito + roles' },
-      { title: 'Nginx TLS', detail: '`X-Gateway-Secret` · `/metrics` y `/api-docs` bloqueados' },
-      { title: 'Contenedor', detail: '`127.0.0.1:3000`' },
-    ],
+    dato: { value: 'DLQ → aviso', label: 'los eventos de G3 iban a la DLQ como sobre inválido; ahora avisan al administrador y al técnico' },
+    evidencia: ['PR #33 (`7594530`)', 'PR #35 (`b7cd339`)', '`event-envelope.test.js`'],
+    captura: {
+      file: 'github-esteban.png',
+      caption: 'GitHub: PR #33 y #35',
+      shows: 'PR #33 (CloudEvents) o PR #35 (handler y plantilla del mantenimiento preventivo).',
+    },
+    detail: {
+      kind: 'envelopes',
+      label: 'Mismo evento, dos sobres',
+      headers: ['Sobre propio', 'CloudEvents 1.0'],
+      pairs: [
+        ['event_id', 'id'],
+        ['event_type', 'type'],
+        ['occurred_at', 'time'],
+        ['source', 'source'],
+        ['version', 'specversion'],
+        ['data', 'data'],
+      ],
+    },
     notes: [
-      'Probamos con dos herramientas que se complementan. ZAP revisa respuestas HTTP: cero fallas en cuatro corridas. Strix, un agente de IA, razona sobre la lógica y encontró dos problemas reales que ZAP no podía ver.',
-      'Uno: se podía crear una notificación y elegir el correo destino; o sea, usar nuestro servicio para enviar correos a cualquiera. Corregido.',
-      'Dos: el servicio no valida de quién es cada notificación. Eso depende del Gateway y Cognito, así que lo mitigamos: el puerto no está expuesto, Nginx exige un header que solo pone el Gateway y bloquea métricas y Swagger. En la demo verán esa primera capa: sin token, 401. Queda como riesgo residual aceptado y documentado.',
-      'Repetimos todas las pruebas: lo corregido ya no se reproduce.',
-      'Transición: "Ahora sí: el servicio funcionando en producción. [P3]."',
+      'Me tocó que el servicio entendiera los eventos de Mantenimiento.',
+      'Hice que la entrada acepte el estándar CloudEvents 1.0 además de nuestro sobre, y el handler y la plantilla del evento de mantenimiento preventivo de G3 (com.fleetops.mantenimiento.preventivo.requerido), con sus pruebas.',
+      'Evidencia: Taiga y los PR #33 y #35.',
+      'Un dato: antes de este cambio, los eventos de G3 llegaban a la DLQ como sobre inválido; ahora se procesan y generan el aviso al administrador y al técnico.',
+      'Transición: "Para saber que todo esto funciona hay que vigilarlo: Andres."',
     ],
   },
   {
     n: 8,
-    kind: 'demo',
+    kind: 'member',
     block: 'Bloque 5',
-    section: '05 — Demo',
-    presenter: 'P3 · P4',
-    time: '6:30',
+    section: '05 — Andres',
+    presenter: 'Andres',
+    time: '1:10',
+    title: 'Andres',
+    name: 'Andres',
+    role: 'Monitoreo: stack y validación',
+    meToco: 'Con Kevin, el monitoreo; en especial, validarlo y dejar evidencia.',
+    aportes: [
+      { text: 'Pruebas locales con Docker Compose y reglas validadas con `promtool`', type: 'Configuración' },
+      { text: '`verify.sh` en la EC2 y acceso por túnel SSH a Prometheus y Grafana', type: 'Configuración' },
+      { text: 'Alertas forzadas a Firing y recuperadas; evidencias de persistencia', type: 'Documentación' },
+    ],
+    dato: { value: '14/14', label: 'verificaciones de verify.sh; los datos persisten tras reiniciar' },
+    evidencia: ['`monitoring/ACCESO.md`', 'Plan de monitoreo (persona 3)', 'Capturas de verify.sh y alertas'],
+    captura: {
+      file: 'monitoreo-andres.png',
+      caption: 'verify.sh 14/14 o una alerta Firing → Normal',
+      shows: 'verify.sh con 14/14 o una alerta que pasa de Firing a Normal.',
+    },
+    detail: {
+      kind: 'monitoring',
+      rowsLabel: 'Dashboard · 6 filas',
+      rows: ['Servicio', 'Notificaciones', 'Cola y Outbox', 'Circuit Breaker', 'Enriquecimiento (M2M)', 'Host (EC2)'],
+      alertsLabel: '10 alertas',
+      alerts: [
+        { name: 'Servicio caído' },
+        { name: 'Errores 5xx altos' },
+        { name: 'Latencia p95 alta' },
+        { name: 'DLQ con mensajes', firing: true },
+        { name: 'Outbox pendiente alto' },
+        { name: 'Breaker de correo abierto' },
+        { name: 'Breaker de referencia abierto' },
+        { name: 'Fallbacks M2M altos' },
+        { name: 'Cola acumulada' },
+        { name: 'Disco bajo en la EC2' },
+      ],
+    },
+    backup: monitoringBackup,
+    notes: [
+      'Me tocó, con Kevin, el monitoreo, y en especial validarlo y dejar evidencia.',
+      'Hice las pruebas locales del stack con Docker Compose, la validación de las reglas con promtool, la ejecución de verify.sh en la EC2 y el acceso a Prometheus y Grafana por túnel SSH, porque nada de esto está expuesto a internet. Revisé los dashboards del servicio y del host, y forcé alertas a Firing para comprobar que se recuperan. Las correcciones de seguridad las coordinamos con Kevin.',
+      'Evidencia: Taiga, verify.sh y las capturas (Grafana y Prometheus quedan de respaldo en /leer).',
+      'Un dato: el dashboard tiene seis filas (servicio, notificaciones, cola y outbox, Circuit Breaker, enriquecimiento M2M y host) y hay 10 alertas; verify.sh pasa 14 de 14 y los datos persisten tras reiniciar.',
+      'Requisito: la fila M2M y las 10 alertas solo aparecen si monitoring/ se copió a /opt/fleetops-monitoring en la EC2.',
+      'Transición: "Kevin cuenta cómo lo protegimos."',
+    ],
+  },
+  {
+    n: 9,
+    kind: 'member',
+    block: 'Bloque 6',
+    section: '06 — Kevin',
+    presenter: 'Kevin',
+    time: '1:10',
+    title: 'Kevin',
+    name: 'Kevin',
+    role: 'Seguridad y CloudWatch',
+    meToco: 'Con Andres, corregir lo de ZAP y Strix, el monitoreo y la métrica de CloudWatch.',
+    aportes: [
+      { text: 'F7: rechazo de `recipient_email`, errores 400/413/415 y cursor del listado', type: 'Código' },
+      { text: 'F8 en Nginx: 404 en variantes de `/metrics`, sin versión y HSTS', type: 'Configuración' },
+      { text: 'Edad del mensaje más antiguo desde CloudWatch', type: 'Código' },
+    ],
+    dato: { value: '0 fallas', label: 'desde fuera, tras repetir todas las pruebas' },
+    evidencia: ['10 commits (PR #21 a #29)', '`215a367` Nginx · `10c0f3f` CloudWatch', 'Informe F9'],
+    captura: {
+      file: 'seguridad-kevin.png',
+      caption: 'Tabla F9 o commits F7/F8',
+      shows: 'La tabla del informe F9 o los commits F7/F8 en GitHub.',
+    },
+    detail: {
+      kind: 'security',
+      headers: ['Hallazgo', 'Estado', 'Cómo quedó'],
+      findings: [
+        { id: 'STRIX‑02', what: 'Elegir el correo destino', status: 'Corregido', resolution: 'Responde `400`' },
+        { id: 'STRIX‑01', what: 'Sin autorización por objeto', status: 'Mitigado', resolution: 'Solo por Gateway + Nginx' },
+        { id: 'F8‑01 a F8‑03', what: 'Nginx', status: 'Corregidos', resolution: '0 fallas desde fuera' },
+      ],
+      chain: [
+        { title: 'Internet' },
+        { title: 'API Gateway', detail: 'Cognito' },
+        { title: 'Nginx TLS', detail: '`X-Gateway-Secret`' },
+        { title: 'Contenedor', detail: '`127.0.0.1:3000`' },
+      ],
+    },
+    notes: [
+      'Me tocó, con Andres, corregir lo que encontraron ZAP y Strix, además del stack de monitoreo y la métrica de CloudWatch.',
+      'ZAP dio cero fallas; Strix, un agente de IA, encontró dos problemas reales. Corregimos que alguien pudiera elegir el correo destino: ahora responde 400. Corregimos los errores mal clasificados y el costo del listado. Endurecimos Nginx: oculta métricas y versión, y agrega HSTS. La autorización por objeto depende del Gateway, así que quedó mitigada con la cadena de defensa. También integré la edad del mensaje más antiguo desde CloudWatch.',
+      'Evidencia: Taiga, la tabla y los commits.',
+      'Un dato: repetimos todas las pruebas: lo corregido ya no se reproduce, y desde fuera el servicio no tiene ninguna falla.',
+      'Transición: "Ahora sí: todo esto funcionando en producción. Camilo."',
+    ],
+  },
+  {
+    n: 10,
+    kind: 'demo',
+    block: 'Bloque 7',
+    section: '07 — Demo',
+    presenter: 'Camilo',
+    time: '5:30',
     title: 'Demo en producción',
     lead: 'Todo real, nada simulado. Lo único que hacemos nosotros es poner los 5 eventos en la cola, por el mismo camino que usan los productores.',
     path: [
@@ -521,12 +607,12 @@ export const slides: Slide[] = [
       'SNS fleetops_notification_events',
     ],
     steps: [
-      { id: 'D1', who: 'P3', time: '0:30', title: 'Producción en vivo', shows: 'Log de la EC2, Firestore real y buzón de Gmail' },
-      { id: 'D2', who: 'P3', time: '2:00', title: 'Los 5 eventos y los correos reales', shows: 'Correos en Gmail con la placa (M2M)' },
-      { id: 'D3', who: 'P3', time: '1:00', title: 'Lo que quedó en Firestore', shows: '`notifications`, `outbox_events`, `processed_events`, `vehicle_catalog`' },
-      { id: 'D4', who: 'P4', time: '1:15', title: 'Consultar y reconocer por el API Gateway', shows: 'Token de Cognito, reconocimiento idempotente, `401` sin token' },
-      { id: 'D5', who: 'P4', time: '1:15', title: 'Duplicado y mensaje malo', shows: 'Mismo `event_id`, sin segundo correo; sobre inválido a la DLQ' },
-      { id: 'D6', who: 'P4', time: '0:15', title: 'Cierre de la demo', shows: 'Recapitulación' },
+      { id: 'D1', who: 'Camilo', time: '0:20', title: 'Producción en vivo', shows: 'Log de la EC2, Firestore real y buzón de Gmail' },
+      { id: 'D2', who: 'Camilo', time: '1:50', title: 'Los 5 eventos y los correos reales', shows: 'Correos en Gmail con la placa y el nombre del conductor' },
+      { id: 'D3', who: 'Camilo', time: '0:50', title: 'Lo que quedó en Firestore', shows: '`notifications`, `outbox_events`, `processed_events`, `vehicle_catalog`' },
+      { id: 'D4', who: 'Camilo', time: '1:00', title: 'Consultar y reconocer por el API Gateway', shows: 'Token de Cognito, reconocimiento idempotente, `401` sin token' },
+      { id: 'D5', who: 'Camilo', time: '1:10', title: 'Duplicado y mensaje malo', shows: 'Mismo `event_id`, sin segundo correo; sobre inválido a la DLQ' },
+      { id: 'D6', who: 'Camilo', time: '0:20', title: 'Recapitulación', shows: 'Una frase' },
     ],
     backup: [
       {
@@ -541,35 +627,24 @@ export const slides: Slide[] = [
       },
     ],
     notes: [
-      'P3 deja de compartir las diapositivas y comparte su pantalla: ventanas A (log de la EC2), B (comandos), C (Gmail) y D (Firestore). Una sola pantalla durante toda la demo.',
-      'D1 (P3, 0:30): "Esto no es local. El log del contenedor en la EC2, el Firestore real y el buzón del administrador."',
-      'D2 (P3, 2:00): cinco eventos, uno por cada grupo. La EC2 los procesa; llegan los correos. Abrir el del incidente: el asunto dice la placa; el evento solo traía un UUID y el servicio la pidió a G7 con token M2M. Si un correo tarda, pasar a D3 y volver al buzón.',
-      'D3 (P3, 1:00): notifications (CRITICAL, SENT, recipient_email, subject con placa), outbox_events en PUBLISHED, processed_events y vehicle_catalog.',
-      'D4 (P4, 1:15): alertas críticas pendientes por el API Gateway, reconocimiento dos veces sin error (idempotente) y 401 sin token.',
-      'D5 (P4, 1:15): mismo event_id → result=duplicate, sin correo nuevo. Sobre inválido → DLQ con INVALID_ENVELOPE: la alerta que vieron en Grafana.',
-      'D6 (P4, 0:15): recapitular. Transición: "Todo esto quedó medido en el Grafana que vieron. [P6] cierra."',
-      'Si un paso falla dos veces: "pasamos al respaldo" y se muestra el video del ensayo.',
+      'Camilo maneja y narra toda la demo desde su pantalla: ventanas A (log de la EC2), B (comandos), C (Gmail) y D (Firestore).',
+      'D1 (0:20): "Esto no es local. El log del contenedor en la EC2, el Firestore real y el buzón del administrador."',
+      'D2 (1:50): cinco eventos, uno por cada grupo. La EC2 los procesa; llegan los correos. Abrir el del incidente: el asunto dice la placa (el evento solo traía un UUID; se pidió a G7 con token M2M) y en el cuerpo aparece el nombre del conductor, guardado a partir de los eventos de G9. Si un correo tarda, pasar a D3 y volver al buzón.',
+      'D3 (0:50): notifications (CRITICAL, SENT, recipient_email, subject con placa), outbox_events en PUBLISHED, processed_events y vehicle_catalog.',
+      'D4 (1:00): alertas críticas pendientes por el API Gateway, reconocimiento dos veces sin error (idempotente) y 401 sin token.',
+      'D5 (1:10): mismo event_id → result=duplicate, sin correo nuevo. Sobre inválido → DLQ con INVALID_ENVELOPE.',
+      'D6 (0:20): recapitular en una frase. Transición: "Cristian cierra."',
+      'Si la demo va atrasada más de 1 min: saltar D5. Si un paso falla dos veces: "pasamos al respaldo".',
     ],
   },
   {
-    n: 9,
+    n: 11,
     kind: 'closing',
-    block: 'Bloque 6',
-    section: '06 — Estado y cierre',
-    presenter: 'P6',
-    time: '1:00',
-    title: 'Despliegue y estado',
-    pipeline: [
-      {
-        trigger: 'PR → develop',
-        stages: ['lint', 'formato', 'OpenAPI', 'pruebas + cobertura', 'pruebas de integración SQS/SNS', 'SonarCloud'],
-      },
-      {
-        trigger: 'push → main',
-        stages: ['imagen Docker', 'Docker Hub', 'EC2 por SSH', 'smoke /health y /ready', 'rollback automático'],
-      },
-    ],
-    pipelineNote: 'Cobertura objetivo del núcleo: 90 %',
+    block: 'Bloque 8',
+    section: '08 — Cierre',
+    presenter: 'Cristian',
+    time: '0:30',
+    title: 'Estado',
     infra: {
       label: 'Producción',
       region: 'AWS us‑east‑2',
@@ -585,40 +660,39 @@ export const slides: Slide[] = [
       {
         heading: 'Hoy',
         chip: 'En producción',
-        items: ['Todo en AWS, con HTTPS', 'Monitoreo', 'Enriquecimiento con G7, G2 y G9', 'Eventos de Conductores (G9)'],
+        items: ['Todo lo que vieron en la demo', 'Monitoreo, seguridad y CI/CD', 'M2M · nombre del conductor · CloudEvents'],
       },
       {
         heading: 'En camino',
         chip: 'Pendiente',
-        items: ['Formato CloudEvents de Mantenimiento (G3)', 'Nombre del conductor en los avisos'],
+        items: ['Aplicar las filter policies con los productores', 'Lista de orígenes permitidos (allowlist de `source`)'],
       },
       {
         heading: 'Fuera de nuestro alcance',
         chip: 'Depende de otros',
-        items: ['Cerrar contratos y pruebas con cada productor', 'Autorización por objeto en el Gateway'],
+        items: ['Cerrar contratos y pruebas con los seis productores', 'Autorización por objeto en el API Gateway'],
       },
     ],
-    finalLine: 'Un servicio que no pierde eventos, no duplica avisos, falla de forma controlada y se puede vigilar.',
+    finalLine: 'Seis personas, nueve responsabilidades. Gracias.',
     notes: [
-      'Cada PR pasa lint, pruebas con cobertura objetivo del 90 %, pruebas de integración de la cola y SonarCloud. Al llegar a main, el CD construye la imagen, la despliega en la EC2 y, si el smoke falla, vuelve sola a la versión anterior. Así llegó a producción el enriquecimiento M2M que acaban de ver.',
-      'Hoy en producción: todo corre en AWS: la cola SQS y su DLQ, nuestro topic SNS, la EC2 detrás de Nginx con HTTPS, Firestore y el API Gateway con Cognito. Con monitoreo, enriquecimiento con Vehículos, Asignaciones y Conductores, y los eventos de Conductores.',
-      'En camino: el formato CloudEvents de Mantenimiento y el nombre del conductor en los avisos (ambos en develop; si se despliegan antes de presentar, moverlos a "Hoy").',
-      'Depende de otros: cerrar contratos y pruebas con cada productor, y la autorización por objeto en el Gateway.',
-      'En resumen: un servicio que no pierde eventos, no duplica avisos, falla de forma controlada y se puede vigilar. Gracias.',
+      'Hoy en producción: todo lo que vieron, con monitoreo, seguridad y CI/CD.',
+      'En camino: aplicar las filter policies y la lista de orígenes permitidos con los productores.',
+      'Depende de otros: cerrar contratos y pruebas con los seis productores, y la autorización por objeto en el Gateway.',
+      'Seis personas, nueve responsabilidades y un servicio que no pierde eventos, no duplica avisos y se puede vigilar. Gracias.',
     ],
   },
   {
-    n: 10,
+    n: 12,
     kind: 'questions',
     block: 'Preguntas',
-    section: '07 — Preguntas',
+    section: '09 — Preguntas',
     presenter: 'Equipo',
     time: 'fuera de los 15 min',
     title: 'Preguntas',
     word: 'Preguntas',
     readLabel: 'Todas las diapositivas con sus notas',
     notes: [
-      'Las preguntas van fuera de los 15 minutos. Si el docente las pide dentro, se recorta el bloque 6 a 0:30 y el 2 a 1:30.',
+      'Las preguntas van fuera de los 15 minutos.',
       'Respuestas cortas en 04-preguntas-probables.md del repositorio del servicio.',
     ],
   },

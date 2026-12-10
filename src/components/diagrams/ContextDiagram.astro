@@ -62,10 +62,10 @@ const restX = 636;
   {
     producers.map((p) => (
       <g>
-        <rect x={P.x} y={p.y} width={P.w} height={P.h} rx="12" class:list={['node', { 'node--pending': p.pending }]} />
+        <rect x={P.x} y={p.y} width={P.w} height={P.h} rx="12" class="node" />
         <text x={P.x + 14} y={p.cy + 5} class="t-strong">{p.title}</text>
         <text x={P.x + 46} y={p.cy + 5} class="t-sub">{p.sub}</text>
-        <path d={`M${P.x + P.w} ${p.cy} H${trunkX}`} class:list={['edge', { 'edge--pending': p.pending }]} />
+        <path d={`M${P.x + P.w} ${p.cy} H${trunkX}`} class="edge" />
       </g>
     ))
   }
@@ -127,9 +127,15 @@ const restX = 636;
   <path d={`M${ngx.x + ngx.w} ${inCy} H${restX} V${svc.y + svc.h}`} class="edge" marker-end={`url(#${arrow})`}></path>
   <text x={restX + 10} y={inY - 22} class="t-edge">{d.inbound.edge}</text>
 
-  <!-- Leyenda -->
-  <path d="M0 300 H34" class="edge edge--pending"></path>
-  <text x="44" y="304" class="t-edge">{d.legend.pending}</text>
+  <!-- Notas bajo los productores -->
+  {
+    d.notes.map((note, i) => (
+      <g>
+        <circle cx="4" cy={300 + i * 22} r="2.5" class="dot" />
+        <text x="14" y={304 + i * 22} class="t-note">{note}</text>
+      </g>
+    ))
+  }
 </svg>
 
 <style>
@@ -145,10 +151,6 @@ const restX = 636;
     fill: var(--color-surface);
     stroke: var(--color-line-strong);
     stroke-width: 1;
-  }
-
-  .node--pending {
-    stroke-dasharray: 4 4;
   }
 
   .node--focus {
@@ -168,8 +170,8 @@ const restX = 636;
     stroke-linejoin: round;
   }
 
-  .edge--pending {
-    stroke-dasharray: 4 4;
+  .dot {
+    fill: var(--color-sage-deep);
   }
 
   .ah {
@@ -214,6 +216,11 @@ const restX = 636;
 
   .t-sub--focus {
     fill: var(--color-sage-deep);
+  }
+
+  .t-note {
+    font-size: 13px;
+    fill: var(--color-ink);
   }
 
   .t-edge {

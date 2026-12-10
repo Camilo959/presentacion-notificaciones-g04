@@ -36,13 +36,16 @@ import Deck from '../layouts/Deck.astro';
                   <SlideView slide={slide} level={2} id={headingId} />
                 </div>
 
-                {slide.kind === 'demo' && (
-                  <div class="mt-8 grid gap-6 sm:grid-cols-2">
+                {slide.backup && (
+                  <div class="mt-8">
+                  <h3 class="label mb-4">{deck.ui.backup}</h3>
+                  <div class="grid gap-6 sm:grid-cols-2">
                     {slide.backup.map((capture) => (
                       <div class="aspect-[16/10] [container-type:inline-size]">
                         <Capture capture={capture} class="h-full" />
                       </div>
                     ))}
+                  </div>
                   </div>
                 )}
 
